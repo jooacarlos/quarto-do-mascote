@@ -21,6 +21,8 @@ export default class StoryStreetScene extends Phaser.Scene {
     this.waiting = false
     this.boardEnabled = false
     this.busy = false
+    this.moveTarget = null
+    this.pending = null
   }
 
   init(data = {}) {
@@ -28,6 +30,8 @@ export default class StoryStreetScene extends Phaser.Scene {
     this.waiting = false
     this.boardEnabled = false
     this.busy = false
+    this.moveTarget = null
+    this.pending = null
     this.prompt = ''
   }
 
@@ -71,7 +75,10 @@ export default class StoryStreetScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setInteractive({ useHandCursor: true })
     this.busStopZone.on('pointerdown', () => {
-      if (!this.isNear(BUS_STOP)) return this.tooFar()
+      if (!this.isNear(BUS_STOP)) {
+        this.walkTo(BUS_STOP.x, Math.min(BUS_STOP.y + 24, 676), 'stop')
+        return
+      }
       this.reachBusStop()
     })
     this.busDoorZone = this.add
@@ -80,8 +87,20 @@ export default class StoryStreetScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true })
     this.busDoorZone.on('pointerdown', () => {
       if (!this.boardEnabled) return
-      if (!this.isNear(BUS_DOOR)) return this.tooFar()
+      if (!this.isNear(BUS_DOOR)) {
+        this.walkTo(BUS_DOOR.x, Math.min(BUS_DOOR.y + 24, 676), 'board')
+        return
+      }
       this.boardBus()
+    })
+
+    this.floorZone = this.add
+      .zone(640, 578, 1280, 162)
+      .setOrigin(0.5, 0)
+      .setDepth(-1)
+      .setInteractive()
+    this.floorZone.on('pointerdown', (pointer) => {
+      this.walkTo(pointer.worldX, pointer.worldY)
     })
 
     if (isNight) {
@@ -130,6 +149,15 @@ export default class StoryStreetScene extends Phaser.Scene {
         })
       }
     }
+  }
+
+  walkTo(x, y, pending = null) {
+    if (this.busy) return
+    this.moveTarget = {
+      x: Phaser.Math.Clamp(x, 140, 1160),
+      y: Phaser.Math.Clamp(y, 552, 678)
+    }
+    this.pending = pending
   }
 
   isNear(point, radius = 125) {
@@ -186,7 +214,42 @@ export default class StoryStreetScene extends Phaser.Scene {
   }
 
   update(time, delta) {
-    this.player?.update(delta)
+    if (!this.player) return
+
+    if (!this.busy && !this.waiting) {
+      const keyboardMoving =
+        this.player.cursors.left.isDown ||
+        this.player.cursors.right.isDown ||
+        this.player.cursors.up.isDown ||
+        this.player.cursors.down.isDown ||
+        this.player.keys.left.isDown ||
+        this.player.keys.right.isDown ||
+        this.player.keys.up.isDown ||
+        this.player.keys.down.isDown
+      if (keyboardMoving) {
+        this.moveTarget = null
+        this.pending = null
+      }
+      if (this.moveTarget) {
+        const dx = this.moveTarget.x - this.player.sprite.x
+        const dy = this.moveTarget.y - this.player.sprite.y
+        const distance = Math.hypot(dx, dy)
+        if (distance < 8) {
+          this.player.setTouchVector({ x: 0, y: 0 })
+          this.moveTarget = null
+          const pending = this.pending
+          this.pending = null
+          if (pending === 'stop' && this.isNear(BUS_STOP)) this.reachBusStop()
+          else if (pending === 'board' && this.isNear(BUS_DOOR)) this.boardBus()
+        } else {
+          this.player.setTouchVector({ x: dx / distance, y: dy / distance })
+        }
+      } else {
+        this.player.setTouchVector({ x: 0, y: 0 })
+      }
+    }
+    this.player.update(delta)
+
     const next = this.boardEnabled
       ? this.isNear(BUS_DOOR)
         ? 'E — Embarcar no ônibus'
