@@ -298,7 +298,19 @@ export default class SchoolVoteScene extends Phaser.Scene {
     this.player?.setLocked(true)
     this.setPrompt('')
     this.soundManager.play('ui')
+    this.applyUrnaZoom(true)
     this.buildUrnaPanel()
+  }
+
+  applyUrnaZoom(enabled) {
+    const smallScreen = (this.scale?.displaySize?.width ?? 1280) < 820
+    if (smallScreen) {
+      this.cameras.main.centerOn(640, 372)
+      this.cameras.main.zoomTo(enabled ? 1.25 : 1, enabled ? 280 : 220, 'Sine.easeInOut')
+    } else {
+      this.cameras.main.centerOn(640, 360)
+      this.cameras.main.zoomTo(1, 220, 'Sine.easeInOut')
+    }
   }
 
   buildUrnaPanel() {
@@ -311,19 +323,19 @@ export default class SchoolVoteScene extends Phaser.Scene {
     this.urnaContainer.add(backdrop)
 
     const panel = this.add
-      .rectangle(640, 360, 640, 510, 0xd9dee5, 0.98)
+      .rectangle(640, 360, 760, 580, 0xd9dee5, 0.98)
       .setStrokeStyle(3, 0x2a3138, 1)
       .setDepth(1)
     this.urnaContainer.add(panel)
     this.urnaPanel = panel
 
     const header = this.add
-      .rectangle(640, 136, 640, 52, 0x1f6e43, 1)
+      .rectangle(640, 104, 760, 56, 0x1f6e43, 1)
       .setDepth(2)
     const headerText = this.add
-      .text(640, 136, 'JUSTIÇA ELEITORAL  •  SEÇÃO 0001  •  MBRANCO CITY', {
+      .text(640, 104, 'JUSTIÇA ELEITORAL  •  SEÇÃO 0001  •  MBRANCO CITY', {
         fontFamily: 'Segoe UI, sans-serif',
-        fontSize: '16px',
+        fontSize: '17px',
         fontStyle: 'bold',
         color: '#ffffff',
         letterSpacing: 2
@@ -334,15 +346,15 @@ export default class SchoolVoteScene extends Phaser.Scene {
     this.urnaContainer.add(headerText)
 
     const screen = this.add
-      .rectangle(470, 365, 330, 340, 0x0a1018, 1)
+      .rectangle(440, 380, 340, 360, 0x0a1018, 1)
       .setStrokeStyle(2, 0x9fe8c8, 0.55)
       .setDepth(2)
     this.urnaContainer.add(screen)
 
     const role = this.add
-      .text(470, 224, 'PRESIDENTE  •  VOTO', {
+      .text(440, 240, 'PRESIDENTE  •  VOTO', {
         fontFamily: 'Segoe UI, sans-serif',
-        fontSize: '14px',
+        fontSize: '15px',
         fontStyle: 'bold',
         color: '#9fe8c8',
         letterSpacing: 2
@@ -353,15 +365,15 @@ export default class SchoolVoteScene extends Phaser.Scene {
 
     this.digitBoxes = []
     for (let index = 0; index < 2; index += 1) {
-      const x = 415 + index * 72
+      const x = 402 + index * 76
       const box = this.add
-        .rectangle(x, 292, 56, 70, 0x101b26, 1)
+        .rectangle(x, 300, 58, 72, 0x101b26, 1)
         .setStrokeStyle(2, 0xdfe8ef, 0.8)
         .setDepth(3)
       const digit = this.add
-        .text(x, 292, '', {
+        .text(x, 300, '', {
           fontFamily: 'Consolas, monospace',
-          fontSize: '44px',
+          fontSize: '48px',
           fontStyle: 'bold',
           color: '#ffffff'
         })
@@ -373,18 +385,18 @@ export default class SchoolVoteScene extends Phaser.Scene {
     }
 
     this.candidateName = this.add
-      .text(470, 352, '', {
+      .text(440, 360, '', {
         fontFamily: 'Segoe UI, sans-serif',
-        fontSize: '24px',
+        fontSize: '26px',
         fontStyle: 'bold',
         color: '#ffffff'
       })
       .setOrigin(0.5)
       .setDepth(4)
     this.candidateParty = this.add
-      .text(470, 380, '', {
+      .text(440, 390, '', {
         fontFamily: 'Segoe UI, sans-serif',
-        fontSize: '15px',
+        fontSize: '16px',
         fontStyle: 'bold',
         color: '#9fe8c8',
         letterSpacing: 1
@@ -392,19 +404,19 @@ export default class SchoolVoteScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(4)
     this.candidateFrame = this.add
-      .rectangle(470, 452, 108, 108, 0x101b26, 1)
+      .rectangle(440, 450, 112, 112, 0x101b26, 1)
       .setStrokeStyle(2, 0x9fe8c8, 0.5)
       .setDepth(3)
       .setVisible(false)
     this.candidatePhoto = this.add
-      .image(470, 452, 'candidate-mbranco')
-      .setDisplaySize(100, 100)
+      .image(440, 450, 'candidate-mbranco')
+      .setDisplaySize(104, 104)
       .setDepth(4)
       .setVisible(false)
     this.urnaHint = this.add
-      .text(470, 520, 'DIGITE O NÚMERO DO CANDIDATO', {
+      .text(440, 524, 'DIGITE O NÚMERO DO CANDIDATO', {
         fontFamily: 'Segoe UI, sans-serif',
-        fontSize: '12px',
+        fontSize: '13px',
         fontStyle: 'bold',
         color: '#ffd9a8',
         letterSpacing: 1
@@ -421,24 +433,24 @@ export default class SchoolVoteScene extends Phaser.Scene {
     keyLabels.forEach((label, index) => {
       const column = index % 3
       const row = Math.floor(index / 3)
-      this.makeUrnaKey(760 + column * 72, 240 + row * 62, label)
+      this.makeUrnaKey(780 + column * 86, 230 + row * 70, label)
     })
-    this.makeUrnaKey(760 + 72, 240 + 3 * 62, '0')
+    this.makeUrnaKey(866, 440, '0')
 
-    this.makeUrnaAction(800, 490, 120, 50, 'CONFIRMA', 0x2e9e5b, 0x49c47d, () => this.confirmVote())
-    this.makeUrnaAction(670, 490, 110, 50, 'CORRIGE', 0xd9822b, 0xf0a24e, () => this.correctVote())
+    this.makeUrnaAction(908, 500, 160, 58, 'CONFIRMA', 0x2e9e5b, 0x49c47d, () => this.confirmVote())
+    this.makeUrnaAction(762, 500, 120, 58, 'CORRIGE', 0xd9822b, 0xf0a24e, () => this.correctVote())
   }
 
   makeUrnaKey(x, y, label) {
     const background = this.add
-      .rectangle(x, y, 58, 46, 0x1c242e, 1)
+      .rectangle(x, y, 74, 58, 0x1c242e, 1)
       .setStrokeStyle(1, 0x8fa4b5, 0.7)
       .setDepth(2)
       .setInteractive({ useHandCursor: true })
     const text = this.add
       .text(x, y, label, {
         fontFamily: 'Consolas, monospace',
-        fontSize: '24px',
+        fontSize: '28px',
         fontStyle: 'bold',
         color: '#ffffff'
       })
@@ -519,7 +531,7 @@ export default class SchoolVoteScene extends Phaser.Scene {
       this.hideCandidatePhoto()
       return
     }
-    this.candidatePhoto.setTexture(key).setDisplaySize(100, 100).setVisible(true)
+    this.candidatePhoto.setTexture(key).setDisplaySize(104, 104).setVisible(true)
     this.candidateFrame?.setVisible(true)
   }
 
@@ -589,9 +601,9 @@ export default class SchoolVoteScene extends Phaser.Scene {
     this.urnaHint.setText('VOTO REGISTRADO').setColor('#9fe8c8')
 
     const fim = this.add
-      .text(470, 360, 'FIM', {
+      .text(440, 380, 'FIM', {
         fontFamily: 'Segoe UI, sans-serif',
-        fontSize: '72px',
+        fontSize: '80px',
         fontStyle: 'bold',
         color: '#ffffff',
         stroke: '#1f6e43',
@@ -605,8 +617,8 @@ export default class SchoolVoteScene extends Phaser.Scene {
     for (let index = 0; index < 14; index += 1) {
       const sparkle = this.add
         .image(
-          470 + Phaser.Math.Between(-150, 150),
-          360 + Phaser.Math.Between(-120, 120),
+          440 + Phaser.Math.Between(-150, 150),
+          380 + Phaser.Math.Between(-120, 120),
           'sparkle'
         )
         .setScale(Phaser.Math.FloatBetween(0.1, 0.24))
@@ -644,12 +656,14 @@ export default class SchoolVoteScene extends Phaser.Scene {
     this.urnaContainer?.destroy()
     this.urnaContainer = null
     this.player?.setLocked(false)
+    this.applyUrnaZoom(false)
   }
 
   finishAndLeave() {
     this.urnaContainer?.destroy()
     this.urnaContainer = null
     this.urnaOpen = false
+    this.applyUrnaZoom(false)
     this.leaveToBedroom()
   }
 
