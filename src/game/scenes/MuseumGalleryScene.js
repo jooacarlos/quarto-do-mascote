@@ -8,6 +8,7 @@ import { createCharacterAnimations } from '../animations.js'
 import { addSoftShadow, ensureEffectTextures } from '../effects.js'
 import { isGalleryUnlocked } from '../museumState.js'
 import { addButton, addCoverImage, preloadMuseumAssets } from '../museum/utils.js'
+import { registerInteractionPress } from '../voice.js'
 
 const STATUES = [
   {
@@ -534,6 +535,7 @@ export default class MuseumGalleryScene extends Phaser.Scene {
 
   interactNearest() {
     if (this.leaving) return
+    registerInteractionPress()
     const target = this.nearestTarget()
     if (!target) {
       gameBus.emit(EVENTS.TOAST, 'Chegue mais perto de uma estátua ou quadro.')

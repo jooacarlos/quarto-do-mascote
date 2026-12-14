@@ -28,6 +28,7 @@ export default class BedroomScene extends Phaser.Scene {
     this.arrivedFromDuck = data.from === 'duck'
     this.arrivedFromWork = data.from === 'ceasa'
     this.arrivedFromMuseum = data.from === 'museum'
+    this.arrivedFromSchool = data.from === 'school'
     this.busy = false
     this.traveling = false
   }
@@ -75,6 +76,7 @@ export default class BedroomScene extends Phaser.Scene {
     this.handleRequestTalk = () => this.triggerTalk()
     this.handleRequestWork = () => this.startWork()
     this.handleRequestMuseum = () => this.travelToMuseum()
+    this.handleRequestVote = () => this.travelToSchool()
     this.traveling = false
     this.handleRequestInteract = (action) => {
       if (action === 'bed') this.triggerBed()
@@ -91,6 +93,7 @@ export default class BedroomScene extends Phaser.Scene {
     gameBus.on(EVENTS.REQUEST_TALK, this.handleRequestTalk)
     gameBus.on(EVENTS.REQUEST_WORK, this.handleRequestWork)
     gameBus.on(EVENTS.REQUEST_MUSEUM, this.handleRequestMuseum)
+    gameBus.on(EVENTS.REQUEST_VOTE, this.handleRequestVote)
     gameBus.on(EVENTS.REQUEST_INTERACT, this.handleRequestInteract)
     gameBus.on(EVENTS.TOGGLE_SOUND, this.handleToggleSound)
     this.events.once('shutdown', this.shutdown, this)
@@ -117,6 +120,11 @@ export default class BedroomScene extends Phaser.Scene {
         gameBus.emit(EVENTS.TOAST, 'De volta do Museu do Branco.')
       )
     }
+    if (this.arrivedFromSchool) {
+      this.time.delayedCall(700, () =>
+        gameBus.emit(EVENTS.TOAST, 'De volta da seção eleitoral. Cidadania cumprida, boi!')
+      )
+    }
 
     if (import.meta.env.DEV) {
       window.__mascot = {
@@ -125,6 +133,7 @@ export default class BedroomScene extends Phaser.Scene {
         club: () => this.travelToDuck(),
         talk: () => this.triggerTalk(),
         bed: () => this.triggerBed(),
+        vote: () => this.travelToSchool(),
         blink: () => this.characters.blinkNow(),
         lamp: () => this.toggleLamp(),
         snapshot: () => ({
@@ -384,6 +393,32 @@ export default class BedroomScene extends Phaser.Scene {
     })
   }
 
+  travelToSchool() {
+    if (this.busy || this.traveling || this.characters?.state === 'walking') return
+    if (!this.sys.isActive()) return
+    this.busy = true
+    this.traveling = true
+    this.characters?.idle()
+    this.dialogue?.clear()
+    gameBus.emit(EVENTS.TRAVEL_STATE, {
+      phase: 'leaving',
+      from: 'bedroom',
+      target: 'school'
+    })
+    gameBus.emit(EVENTS.TOAST, 'Indo votar...')
+    this.dialogue?.say('voteTrip', { force: true, interrupt: true, priority: 50 })
+    speak('voteTrip', { volume: 0.9 })
+    this.soundManager?.play('happy')
+    this.characters?.happy(1600)
+    this.time.delayedCall(900, () => {
+      if (!this.sys.isActive()) return
+      this.cameras.main.fadeOut(420, 8, 12, 10)
+      this.cameras.main.once('camerafadeoutcomplete', () => {
+        this.scene.start(SCENES.SCHOOL, { from: 'bedroom' })
+      })
+    })
+  }
+
   buildWorkExit() {
     const glow = this.add
       .ellipse(1212, 656, 150, 52, 0xffd38a, 0.1)
@@ -497,6 +532,7 @@ export default class BedroomScene extends Phaser.Scene {
     gameBus.off(EVENTS.REQUEST_TALK, this.handleRequestTalk)
     gameBus.off(EVENTS.REQUEST_WORK, this.handleRequestWork)
     gameBus.off(EVENTS.REQUEST_MUSEUM, this.handleRequestMuseum)
+    gameBus.off(EVENTS.REQUEST_VOTE, this.handleRequestVote)
     gameBus.off(EVENTS.REQUEST_INTERACT, this.handleRequestInteract)
     gameBus.off(EVENTS.TOGGLE_SOUND, this.handleToggleSound)
     this.interactives?.destroy()

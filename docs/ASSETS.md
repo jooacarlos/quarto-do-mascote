@@ -1,4 +1,4 @@
-# Catálogo de assets
+﻿# Catálogo de assets
 
 Os originais não são alterados. As cópias usadas pelo pipeline ficam em `assets-source/duck/` (arquivos da balada) e os WebP finais em `public/assets/`. A regeneração é feita com:
 
@@ -136,3 +136,75 @@ Os recortes de objetos e personagens usam remoção de fundo por flood fill a pa
 - Sprite separado do ônibus e das portas; o cenário tem o veículo integrado.
 - Maçãs, laranjas e cenoura como tipos completos de entrega (os assets de cenoura existem; maçã/laranja não têm caixa isolada).
 - Cenário de refeitório/vestiário jogável (o fundo está preparado em `ceasa-breakroom.webp`).
+
+## 7. Escola (V4 - votação)
+
+### Cenários
+
+Originais em `assets-source/escola/`, processados por `scripts/process-school-assets.mjs` (`npm run assets`).
+
+| Asset final | Origem | Uso |
+| --- | --- | --- |
+| `school/school-corridor.webp` | `escola-voto.jpg` | Corredor da seção eleitoral: armários, cabines com cortina, caixa de cédulas e porta de vidro |
+| `school/school-gym.webp` | `escola.jpg` | Ginásio virado ponto de votação: cabines, mesas de registro/check-in e a urna central |
+| `school/candidate-lula.webp` | `candidatos/lula.png` | Foto do candidato 13 no visor da urna (bordas brancas recortadas, 320x320) |
+| `school/candidate-bolsonaro.webp` | `candidatos/bolsonaro.jpg` | Foto do candidato 22 no visor da urna (320x320) |
+| `school/candidate-mbranco.webp` | `candidatos/mbranco.png` (arte `character-idle`) | Foto do candidato 00 no visor da urna (recorte de busto, 320x320) |
+| `school/candidate-cao-orelha.webp` | `candidatos/cao-orelha.jpg` | Foto do candidato 67 no visor da urna (320x320) |
+
+### Áudio
+
+| Arquivo | Duração | Uso |
+| --- | --- | --- |
+| `eu-vou-votar.mp3` | ~8,4 s | Botão **Votar** no quarto |
+| `sequencia-de-baco.mp3` | ~8,9 s | Easter egg de spam: 6 interações rápidas em qualquer cenário (alterna com `para.mp3`); também na urna ao spammar números/CORRIGE |
+| `depois-de-votar.mp3` | ~8,9 s | Confirmação do voto na urna |
+
+Os originais ficam em `assets-source/escola/audio/`; os usados pelo jogo, em `public/audio/` (mesmo pipeline de cópia do museu, CBR 48 kbps).
+
+### Urna (desenhada em código)
+
+O painel da urna é 100% Phaser (`SchoolVoteScene`): tela com dois dígitos, teclado numérico, **CONFIRMA**/**CORRIGE**, telinha verde TSE e "FIM" com sparkles. Os candidatos são mostrados só por **número + nome + partido** (`schoolState.js > VOTE_OPTIONS`): 13 LULA/PT, 22 BOLSONARO/PL, 67 CÃO ORELHA/AUAU e 00 MBRANCO/PAINEIRAS. Não há sprites de candidatos.
+## 8. Ligação do Brunão (história - V5)
+
+Originais em `assets-source/story/`, processados por `scripts/process-story-assets.mjs` (`npm run assets`).
+
+### Cenários (fundos 1600x900 WebP)
+
+| Asset final | Origem | Uso |
+| --- | --- | --- |
+| `story/street-night.webp` | `story/street-night.jpg` | Ponto de ônibus noturno do ramo sicnorp |
+| `story/bus666-interior.webp` | `story/bus666-interior.jpg` | Ônibus 666 (medo, vultos) |
+| `story/house-exterior.webp` | `story/house-exterior.jpg` | Casa do Brunão (noite) |
+| `story/house-livingroom.webp` | `story/house-livingroom.jpg` | Sala: gin, narguilé, porta do quarto |
+| `story/square-night.webp` | `story/square-night.jpg` | Praça do aluguel |
+| `story/oca-exterior.webp` | `story/oca-exterior.jpg` | Oca na mata |
+| `story/oca-interior.webp` | `story/oca-interior.jpg` | Interior da oca / ritual |
+| `story/brunao-final.webp` | `story/brunao-final.jpg` | Ilustração do golpe final |
+| `story/bus-fog.webp` | `story/bus-fog.jpg` | Neblina do ônibus (reserva) |
+
+O ramo "aceitar" reusa `ceasa-street.webp` (ponto de dia) e `ceasa-bus-interior.webp` (ônibus 101).
+
+### Personagens e props (WebP com transparência)
+
+| Asset final | Origem | Uso |
+| --- | --- | --- |
+| `story/brunao-host.webp` | `story/brunao-host.png` | Brunão na sala (e avatar da ligação) |
+| `story/tribe-1.webp` / `tribe-2.webp` | `story/tribe-1.jpg` / `tribe-2.jpg` | Figuras da tribo no ritual (fundo branco removido) |
+| `story/stake.webp` | `story/stake.jpg` | Estaca do minigame de E |
+| `story/blood.webp` | `story/blood.jpg` | Respingo de sangue (decalque cartoon) |
+| `story/phone.webp` | `story/phone.jpg` | Celular (reserva / HUD futura) |
+| `story/pentagram.webp` | `story/pentagram.jpg` | Sigilo do ritual (fundo preto convertido em alpha) |
+
+### Áudio (`public/audio/story/`)
+
+| Arquivo | Uso |
+| --- | --- |
+| `sicnorp-call.ogg` | Áudio estranho da opção sicnorp |
+| `bus-ambience.ogg` | Ambiente do ônibus (loop, 37 s) |
+| `ritual-music.ogg` | Música do ritual (loop, 20 s) |
+| `scream.ogg` | Gritos/pedidos de socorro (fatias de 2,4 s) |
+| `room-sounds.ogg` | Gemidos: sala do Brunão (fase do quarto) e ritual sicnorp (cada estaca) |
+| `final-blow.ogg` | Golpe final do Brunão |
+
+Pendentes (slots já ligados, tocam sozinhos quando os arquivos forem adicionados e o pipeline rodar): `call-brunao.mp3`, `call-intimidacao.mp3`, `arrive-house.mp3`, `romantic-music.mp3`. Obs.: o player aceita `.mp3`/`.ogg`; OGG não toca no Safari.

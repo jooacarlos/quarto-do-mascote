@@ -8,6 +8,7 @@ import { createCharacterAnimations } from '../animations.js'
 import { ensureEffectTextures } from '../effects.js'
 import { getResumeChapter, isGalleryUnlocked } from '../museumState.js'
 import { addCoverImage, preloadMuseumAssets } from '../museum/utils.js'
+import { registerInteractionPress } from '../voice.js'
 
 export default class MuseumScene extends Phaser.Scene {
   constructor() {
@@ -359,6 +360,7 @@ export default class MuseumScene extends Phaser.Scene {
 
   interactNearest() {
     if (this.leaving) return
+    registerInteractionPress()
     const marker = this.nearestMarker()
     if (!marker) {
       gameBus.emit(EVENTS.TOAST, 'Chegue mais perto de uma atracao do museu.')

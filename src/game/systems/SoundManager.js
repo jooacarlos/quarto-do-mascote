@@ -11,11 +11,16 @@ class SoundManager {
     this.destroyed = false
     this.voiceAudio = null
     this.voiceKey = null
+    this.voiceStopTimer = null
     this.storyAudio = null
     this.storyKey = null
     this.storyVolume = 0.9
     this.storyCallbacks = null
     this.storyResumeOnVisible = false
+    this.musicAudio = null
+    this.musicVolume = 0.5
+    this.musicDuck = 1
+    this.ringTimer = null
     this.handleVisibility = this.handleVisibility.bind(this)
     document.addEventListener('visibilitychange', this.handleVisibility)
   }
@@ -47,8 +52,12 @@ class SoundManager {
     if (this.storyAudio) {
       this.storyAudio.volume = muted ? 0 : this.storyVolume
     }
+    if (this.musicAudio) {
+      this.musicAudio.volume = muted ? 0 : this.musicVolume * this.musicDuck
+    }
     if (muted) {
       this.stopBeat()
+      this.stopRing()
       this.stopVoice()
     } else if (this.clubMode) {
       this.startBeat()
@@ -183,19 +192,127 @@ class SoundManager {
     audio.volume = Math.max(0, Math.min(1, Number(options.volume ?? 0.9) || 0.9))
     this.voiceAudio = audio
     this.voiceKey = key
+    this.duckMusic(true)
+    const startAt = Number(options.startAt)
+    if (Number.isFinite(startAt) && startAt > 0) {
+      audio.addEventListener(
+        'loadedmetadata',
+        () => {
+          try {
+            audio.currentTime = Math.min(startAt, Math.max(0, (audio.duration || startAt) - 0.1))
+          } catch {
+            // busca indisponivel
+          }
+        },
+        { once: true }
+      )
+    }
+    const maxDuration = Number(options.maxDuration)
+    if (Number.isFinite(maxDuration) && maxDuration > 0) {
+      this.voiceStopTimer = setTimeout(() => {
+        if (this.voiceAudio === audio) this.stopVoice()
+      }, maxDuration * 1000)
+    }
+    const finish = () => {
+      if (this.voiceAudio === audio) {
+        this.voiceAudio = null
+        this.voiceKey = null
+        this.duckMusic(false)
+      }
+    }
+    audio.addEventListener('ended', finish, { once: true })
+    audio.addEventListener('error', finish, { once: true })
+    const promise = audio.play()
+    if (promise?.catch) promise.catch(() => finish())
+    return true
+  }
+
+  playMusic(file, options = {}) {
+    if (this.destroyed) return false
+    this.stopMusic()
+    const audio = new Audio(`${AUDIO_BASE}${file}`)
+    audio.loop = options.loop !== false
+    audio.preload = 'auto'
+    this.musicVolume = Math.max(0, Math.min(1, Number(options.volume ?? 0.5) || 0.5))
+    audio.volume = this.muted ? 0 : this.musicVolume * this.musicDuck
+    this.musicAudio = audio
+    this.musicCallbacks = options
+    audio.addEventListener(
+      'error',
+      () => {
+        if (this.musicAudio === audio) {
+          this.musicAudio = null
+          this.musicCallbacks = null
+        }
+        options.onError?.()
+      },
+      { once: true }
+    )
     audio.addEventListener(
       'ended',
       () => {
-        if (this.voiceAudio === audio) {
-          this.voiceAudio = null
-          this.voiceKey = null
-        }
+        if (this.musicAudio !== audio) return
+        this.musicAudio = null
+        this.musicCallbacks = null
+        options.onEnded?.()
       },
       { once: true }
     )
     const promise = audio.play()
-    if (promise?.catch) promise.catch(() => {})
+    if (promise?.catch)
+      promise.catch(() => {
+        if (this.musicAudio === audio) {
+          this.musicAudio = null
+          this.musicCallbacks = null
+        }
+        options.onError?.()
+      })
     return true
+  }
+
+  stopMusic() {
+    const audio = this.musicAudio
+    this.musicAudio = null
+    this.musicCallbacks = null
+    if (!audio) return
+    try {
+      audio.pause()
+      audio.currentTime = 0
+    } catch {
+      // audio indisponivel
+    }
+  }
+
+  isMusicPlaying() {
+    return Boolean(this.musicAudio && !this.musicAudio.paused)
+  }
+
+  duckMusic(active) {
+    this.musicDuck = active ? 0.35 : 1
+    if (this.musicAudio) {
+      this.musicAudio.volume = this.muted ? 0 : this.musicVolume * this.musicDuck
+    }
+  }
+
+  startRing() {
+    if (this.destroyed || this.muted || this.ringTimer) return
+    const ring = () => {
+      const context = this.ensureContext()
+      if (!context) return
+      if (context.state === 'suspended') context.resume()
+      const now = context.currentTime
+      this.tone(1180, now, 0.18, 'sine', 0.14)
+      this.tone(1480, now + 0.2, 0.18, 'sine', 0.12)
+    }
+    ring()
+    this.ringTimer = setInterval(ring, 1400)
+  }
+
+  stopRing() {
+    if (this.ringTimer) {
+      clearInterval(this.ringTimer)
+      this.ringTimer = null
+    }
   }
 
   playStory(file, options = {}) {
@@ -284,15 +401,21 @@ class SoundManager {
   }
 
   stopVoice() {
+    if (this.voiceStopTimer) {
+      clearTimeout(this.voiceStopTimer)
+      this.voiceStopTimer = null
+    }
     if (!this.voiceAudio) return
+    const audio = this.voiceAudio
+    this.voiceAudio = null
+    this.voiceKey = null
+    this.duckMusic(false)
     try {
-      this.voiceAudio.pause()
-      this.voiceAudio.currentTime = 0
+      audio.pause()
+      audio.currentTime = 0
     } catch {
       // áudio indisponível
     }
-    this.voiceAudio = null
-    this.voiceKey = null
   }
 
   isVoicePlaying() {
@@ -317,10 +440,15 @@ class SoundManager {
   handleVisibility() {
     if (document.visibilityState === 'hidden') {
       this.stopBeat()
+      this.stopRing()
       this.stopVoice()
       if (this.isStoryPlaying()) {
         this.storyResumeOnVisible = true
         this.storyAudio?.pause()
+      }
+      if (this.musicAudio && !this.musicAudio.paused) {
+        this.musicResumeOnVisible = true
+        this.musicAudio.pause()
       }
       if (this.context) this.context.suspend()
       return
@@ -328,6 +456,11 @@ class SoundManager {
     if (this.storyResumeOnVisible && this.storyAudio) {
       this.storyResumeOnVisible = false
       this.resumeStory()
+    }
+    if (this.musicResumeOnVisible && this.musicAudio) {
+      this.musicResumeOnVisible = false
+      const promise = this.musicAudio.play()
+      if (promise?.catch) promise.catch(() => {})
     }
     if (this.context && !this.muted) {
       this.context.resume()
@@ -338,8 +471,10 @@ class SoundManager {
   destroy() {
     this.destroyed = true
     this.stopBeat()
+    this.stopRing()
     this.stopVoice()
     this.stopStory()
+    this.stopMusic()
     document.removeEventListener('visibilitychange', this.handleVisibility)
     if (this.context) {
       this.context.close()

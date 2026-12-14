@@ -1,4 +1,4 @@
-export const DIALOGUES = {
+﻿export const DIALOGUES = {
   greet: {
     speaker: 'Mbranco',
     text: 'Boiiiiiii, meu nome é Mbranco, mais conhecido como 00 do Paineiras',
@@ -305,5 +305,216 @@ export const DIALOGUES = {
     duration: 3400,
     priority: 14,
     cooldown: 4000
+  },
+  voteTrip: {
+    speaker: 'Mbranco',
+    text: 'Hoje é dia de voto, boi! Bora pra seção eleitoral na escola.',
+    duration: 3800,
+    priority: 26,
+    gesture: 'talk'
+  },
+  voteArrive: {
+    speaker: 'Mbranco',
+    text: 'Cheguei na escola, boi. O ginásio virou seção eleitoral.',
+    duration: 3800,
+    priority: 20,
+    gesture: 'talk'
+  },
+  voteBallotBox: {
+    speaker: 'Mbranco',
+    text: 'A urna tá ali no ginásio, boi. Vote e vote em quem quiser.',
+    duration: 3600,
+    priority: 12,
+    cooldown: 9000,
+    gesture: 'talk'
+  },
+  voteLulaNo: {
+    speaker: 'Mbranco',
+    text: 'Lula eu não voto, boi! Se ele ganhar, é bye bye Brasil!',
+    duration: 4200,
+    priority: 30
+  },
+  voteBolsonaro: {
+    speaker: 'Mbranco',
+    text: '22 confirmado, boi. Bolsonaro na urna! Agora é torcer.',
+    duration: 4200,
+    priority: 30,
+    gesture: 'happy'
+  },
+  voteDog: {
+    speaker: 'Mbranco',
+    text: '67 confirmado! Votei no Cão Orelha, boi. Au au na presidência!',
+    duration: 4200,
+    priority: 30,
+    gesture: 'happy'
+  },
+  voteSelf: {
+    speaker: 'Mbranco',
+    text: '00 confirmado! Votei em mim mesmo, boi. Mbranco 00, presidente do Paineiras!',
+    duration: 4600,
+    priority: 30,
+    gesture: 'happy'
+  },
+  voteNull: {
+    speaker: 'Mbranco',
+    text: 'Número inválido, boi. Isso virou voto nulo. Aperta CORRIGE e tenta de novo.',
+    duration: 4200,
+    priority: 20,
+    gesture: 'talk'
+  },
+  voteAfter: {
+    speaker: 'Mbranco',
+    text: 'Voto registrado, boi! Democracia feita. Bora pro quarto.',
+    duration: 3800,
+    priority: 30
+  },
+  callBrunao: {
+    speaker: 'Brunão',
+    text: 'E aí, 00! Cola na minha casa hoje. Tem gin, narguilé e a galera. Pega o busão e vem, boi!',
+    duration: 6800,
+    priority: 60
+  },
+  callIntimidation: {
+    speaker: 'Brunão',
+    text: '00, o aluguel tá batendo na porta. Só tem um jeito de pagar: aceita e vem pra cá. Tô te esperando.',
+    duration: 6200,
+    priority: 60
+  },
+  sicnorpCall: {
+    speaker: '???',
+    text: 's i c n o r p ... s i c n o r p ... o 6 6 6 tá te esperando, 00 ...',
+    duration: 6000,
+    priority: 60
+  },
+  arriveHouse: {
+    speaker: 'Mbranco',
+    text: 'Cheguei na casa do Brunão, boi. Que casa é essa?',
+    duration: 3800,
+    priority: 30,
+    gesture: 'talk'
+  },
+  houseGin: {
+    speaker: 'Mbranco',
+    text: 'Esse gin tá bom demais, boi. Bora pro narguilé!',
+    duration: 3200,
+    priority: 20,
+    cooldown: 6000
+  },
+  houseHookah: {
+    speaker: 'Mbranco',
+    text: 'Narguilé na roda, boi. E essa música?',
+    duration: 3200,
+    priority: 20,
+    cooldown: 6000
+  },
+  houseRomance: {
+    speaker: 'Mbranco',
+    text: 'Essa música me pegou, boi... a porta do quarto tá aberta.',
+    duration: 4200,
+    priority: 25
+  },
+  houseRoom: {
+    speaker: 'Mbranco',
+    text: 'A porta se fechou... e tá tocando uns sons estranhos, boi.',
+    duration: 4000,
+    priority: 25
+  },
+  storyReward: {
+    speaker: 'Mbranco',
+    text: 'Uau, 500 conto, boi! O Brunão é generoso demais.',
+    duration: 3600,
+    priority: 30
+  },
+  rentDue: {
+    speaker: 'Mbranco',
+    text: 'Aluguel chegou e eu tô duro, boi. Só o Brunão pra salvar.',
+    duration: 4200,
+    priority: 40
+  },
+  rentPaid: {
+    speaker: 'Mbranco',
+    text: 'Aluguel pago, boi! Agora sim, tô limpo.',
+    duration: 3400,
+    priority: 30
+  },
+  squareIdle: {
+    speaker: 'Mbranco',
+    text: 'Praça vazia e sem dinheiro pro aluguel, boi...',
+    duration: 3600,
+    priority: 20,
+    cooldown: 9000
+  },
+  busRide: {
+    speaker: 'Mbranco',
+    text: 'Tô no busão, boi. Já já chego na casa do Brunão.',
+    duration: 3200,
+    priority: 20
+  },
+  busRideSicnorp: {
+    speaker: 'Mbranco',
+    text: 'Que ônibus é esse, boi... 666?! Meu Deus do céu.',
+    duration: 3800,
+    priority: 30
+  },
+  ocaArrive: {
+    speaker: 'Mbranco',
+    text: 'Que lugar é esse, boi... uma oca no meio do nada.',
+    duration: 3800,
+    priority: 30,
+    gesture: 'talk'
+  },
+  blindfold: {
+    speaker: 'Mbranco',
+    text: 'Tô vendado, boi?! Me solta!',
+    duration: 3200,
+    priority: 50
+  },
+  ritual: {
+    speaker: 'Mbranco',
+    text: 'Que pentagrama é esse? SOCORRO, BOI!',
+    duration: 3800,
+    priority: 50
+  },
+  stakeHit: {
+    speaker: 'Mbranco',
+    text: 'AAAI, boi! Para! PELO AMOR DE DEUS!',
+    duration: 3000,
+    priority: 50
+  },
+  finalBlow: {
+    speaker: 'Mbranco',
+    text: 'Brunão?! Não, boi... NÃO!',
+    duration: 3200,
+    priority: 60
+  },
+  deathLine: {
+    speaker: 'Mbranco',
+    text: 'O 00 do Paineiras... não era pra acabar assim, boi.',
+    duration: 4200,
+    priority: 60
+  },
+  brunaoIntro: {
+    speaker: 'Brunão',
+    text: 'Entra, 00! Senta aí que o gin já tá na mesa e o narguilé tá pronto.',
+    duration: 4600,
+    priority: 30
+  },
+  houseTalk: {
+    speaker: 'Mbranco',
+    text: 'Boa, Brunão! Que casa é essa, boi? Tô em casa.',
+    duration: 3800,
+    priority: 20
+  },
+  houseAfter: {
+    speaker: 'Mbranco',
+    text: 'Ahhh, foi muito bom, boi! Valeu, Brunão. Até a próxima!',
+    duration: 4800,
+    priority: 40
+  },
+  brunaoBye: {
+    speaker: 'Brunão',
+    text: 'Valeu, 00! Volta sempre, boi.',
+    duration: 3000,
+    priority: 20
   }
 }

@@ -1,10 +1,23 @@
-<script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+﻿<script setup>
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import GameCanvas from './components/GameCanvas.vue'
 import { EVENTS } from './game/events.js'
 import { gameBus } from './game/bus.js'
-import { AREA_LABELS } from './game/constants.js'
+import { AREA_LABELS, SCENES } from './game/constants.js'
 import { DRINKS, GUESTS, buyDrink, gameState, inviteGuest } from './game/state.js'
+import { pauseActiveScenes, resumeActiveScenes, startStoryScene } from './game/gameBridge.js'
+import { getSoundManager } from './game/systems/SoundManager.js'
+import {
+  beginRent,
+  clearCallSession,
+  getStory,
+  isBranchActive,
+  isCallShownThisSession,
+  markCallShownThisSession,
+  registerDeath,
+  resetBranch,
+  setBranch
+} from './game/storyState.js'
 
 const ready = ref(false)
 const characterState = ref('idle')
@@ -18,6 +31,16 @@ const workState = ref(null)
 const workPrompt = ref('')
 const shopMode = ref(null)
 const payment = ref(null)
+const phone = ref(null)
+const callTranscript = ref('')
+const rentModal = ref(null)
+const rewardModal = ref(null)
+const deathVisible = ref(false)
+const callAvatar = `${import.meta.env.BASE_URL}assets/story/brunao-host.webp`
+let callTimer = null
+let callStageTimer = null
+let callAttempts = 0
+let callArmed = false
 const activeTouches = new Set()
 let toastTimer = null
 let dialogueTimer = null
@@ -31,6 +54,10 @@ const areas = [
 const unsubscribers = [
   gameBus.on(EVENTS.READY, () => {
     ready.value = true
+    if (!callArmed) {
+      callArmed = true
+      armCallSoon()
+    }
   }),
   gameBus.on(EVENTS.CHARACTER_STATE, (state) => {
     characterState.value = state
@@ -67,6 +94,7 @@ const unsubscribers = [
     toast.value = ''
     areaTransition.value = false
     travelDirection.value = null
+    if (location.scene === 'bedroom') scheduleRentModal()
   }),
   gameBus.on(EVENTS.TRAVEL_STATE, (payload) => {
     if (payload.phase === 'leaving' || payload.phase === 'traveling') {
@@ -77,7 +105,9 @@ const unsubscribers = [
             ? 'duck'
             : payload.target === 'museum'
               ? 'museum'
-              : 'work'
+              : payload.target === 'school'
+                ? 'school'
+                : 'work'
       const targetArea =
         targetScene === 'bedroom'
           ? 'bedroom'
@@ -87,9 +117,11 @@ const unsubscribers = [
               : world.value.area
             : targetScene === 'museum'
               ? 'museum-facade'
-              : payload.from === 'ceasa'
-                ? 'ceasa'
-                : 'street'
+              : targetScene === 'school'
+                ? 'school'
+                : payload.from === 'ceasa'
+                  ? 'ceasa'
+                  : 'street'
       world.value = {
         scene: targetScene,
         area: targetArea,
@@ -102,7 +134,9 @@ const unsubscribers = [
             ? 'to-duck'
             : payload.target === 'museum'
               ? 'to-museum'
-              : 'to-work'
+              : payload.target === 'school'
+                ? 'to-school'
+                : 'to-work'
       areaTransition.value = true
       closeShop()
     }
@@ -128,12 +162,46 @@ const unsubscribers = [
   }),
   gameBus.on(EVENTS.OPEN_GUEST_MENU, () => {
     shopMode.value = 'guests'
+  }),
+  gameBus.on(EVENTS.PHONE_RING, (payload) => {
+    openPhone(payload?.variant ?? 'normal')
+  }),
+  gameBus.on(EVENTS.STORY_REWARD, (payload) => {
+    rewardModal.value = { ...payload }
+  }),
+  gameBus.on(EVENTS.STORY_DEATH, () => {
+    registerDeath()
+    deathVisible.value = true
+    const sound = getSoundManager()
+    sound.stopRing()
+    sound.stopMusic()
   })
 ]
 
 const isDuck = computed(() => world.value.scene === 'duck')
 const isWork = computed(() => world.value.scene === 'work')
 const isMuseum = computed(() => world.value.scene === 'museum')
+const isSchool = computed(() => world.value.scene === 'school')
+const STORY_SCENES = [
+  'story-street',
+  'story-bus',
+  'house-exterior',
+  'house-inside',
+  'square',
+  'oca-exterior',
+  'oca-ritual'
+]
+const STORY_TITLES = {
+  'story-street': 'Ponto de Ônibus',
+  'story-bus': 'Ônibus',
+  'house-exterior': 'Casa do Brunão',
+  'house-inside': 'Sala do Brunão',
+  square: 'Praça Pública',
+  'oca-exterior': 'A Oca',
+  'oca-ritual': 'O Ritual'
+}
+const isStory = computed(() => STORY_SCENES.includes(world.value.scene))
+const isRitual = computed(() => world.value.scene === 'oca-ritual')
 const isHome = computed(() => world.value.scene === 'bedroom')
 const areaLabel = computed(() => AREA_LABELS[world.value.area] ?? 'Duck')
 const portraitTitle = computed(() =>
@@ -143,7 +211,11 @@ const portraitTitle = computed(() =>
       ? 'CEASA'
       : isMuseum.value
         ? 'Museu do Branco'
-        : 'Quarto do Mascote'
+        : isSchool.value
+          ? 'Seção Eleitoral'
+          : isStory.value
+            ? STORY_TITLES[world.value.scene] ?? 'História'
+            : 'Quarto do Mascote'
 )
 const portraitKicker = computed(() =>
   isDuck.value
@@ -152,7 +224,13 @@ const portraitKicker = computed(() =>
       ? 'trabalho virtual'
       : isMuseum.value
         ? 'exposição virtual'
-        : 'mascote virtual'
+        : isSchool.value
+          ? 'votação virtual'
+          : isStory.value
+            ? isRitual.value
+              ? 'sicnorp'
+              : 'história do 00'
+            : 'mascote virtual'
 )
 const isActive = computed(
   () => characterState.value !== 'idle' || world.value.traveling || areaTransition.value
@@ -164,15 +242,35 @@ const statusText = computed(() => {
     if (travelDirection.value === 'to-bedroom') return 'Voltando para o quarto...'
     if (travelDirection.value === 'to-work') return 'Indo para o trabalho...'
     if (travelDirection.value === 'to-museum') return 'Indo para o Museu do Branco...'
+    if (travelDirection.value === 'to-school') return 'Indo votar...'
     return 'Indo para a Duck...'
   }
   if (areaTransition.value) return 'Mudando de área...'
+
+  if (isSchool.value) {
+    if (world.value.area === 'school-gym') {
+      if (characterState.value === 'walking') return 'Circulando pelo ginásio'
+      return 'No ginásio de votação'
+    }
+    if (characterState.value === 'walking') return 'Circulando pela escola'
+    return 'No corredor da seção eleitoral'
+  }
 
   if (isMuseum.value) {
     if (world.value.area === 'museum-history') return 'HistoryBoard do Paineiras'
     if (world.value.area === 'museum-gallery') return 'Galeria de Amigos'
     if (world.value.area === 'museum-facade') return 'Na entrada do Museu do Branco'
     return 'Explorando o Museu do Branco'
+  }
+
+  if (isStory.value) {
+    if (isRitual.value) return 'O ritual começou...'
+    if (world.value.scene === 'story-bus') return 'Dentro do ônibus'
+    if (world.value.scene === 'square') return 'Sem dinheiro para o aluguel'
+    if (world.value.scene === 'house-inside') return 'Na casa do Brunão'
+    if (world.value.scene === 'house-exterior') return 'Na porta da casa do Brunão'
+    if (world.value.scene === 'oca-exterior') return 'Diante da oca'
+    return 'No ponto de ônibus'
   }
 
   if (isWork.value) {
@@ -199,6 +297,12 @@ const statusText = computed(() => {
 
 const hintText = computed(() => {
   if (world.value.traveling) return 'Preparando a próxima parada...'
+  if (isRitual.value) return 'Aperte E para fincar as estacas'
+  if (isStory.value) {
+    if (world.value.scene === 'story-bus') return 'Acompanhe a viagem...'
+    if (world.value.scene === 'square') return 'Aguarde a ligação do Brunão'
+    return 'WASD/setas ou toque no chão • E para interagir'
+  }
   if (isMuseum.value) {
     if (world.value.area === 'museum-history') {
       return 'Espaço pausa • setas navegam • Esc sai da HistoryBoard'
@@ -279,6 +383,17 @@ const museumDisabled = computed(
     areaTransition.value
 )
 
+const voteDisabled = computed(
+  () =>
+    !ready.value ||
+    isWork.value ||
+    isDuck.value ||
+    isMuseum.value ||
+    isSchool.value ||
+    world.value.traveling ||
+    areaTransition.value
+)
+
 const contextDisabled = computed(() => {
   if (!contextAction.value || travelDisabled.value) return true
   if (characterState.value === 'dancing' && contextAction.value.id !== 'dance') return true
@@ -300,6 +415,135 @@ const shopKicker = computed(() =>
   shopMode.value === 'drinks' ? 'BEBIDAS VIRTUAIS' : 'CONVIDADOS VIRTUAIS'
 )
 const shopEntries = computed(() => (shopMode.value === 'drinks' ? DRINKS : GUESTS))
+
+const CALL_TRANSCRIPTS = {
+  normal:
+    'E aí, 00! Cola na minha casa hoje. Tem gin, narguilé e a galera. Pega o busão e vem, boi!',
+  intimidation:
+    '00, o aluguel tá batendo na porta. Só tem um jeito de pagar: aceita e vem pra cá. Tô te esperando.',
+  sicnorp: 's i c n o r p ... o 6 6 6 tá te esperando, 00 ...'
+}
+
+function armCallSoon() {
+  if (isCallShownThisSession() || isBranchActive() || phone.value) return
+  if (callTimer) clearTimeout(callTimer)
+  callAttempts = 0
+  callTimer = setTimeout(fireCall, 5000 + Math.random() * 40000)
+}
+
+function fireCall() {
+  callTimer = null
+  if (isCallShownThisSession() || isBranchActive() || phone.value || deathVisible.value) return
+  if (!ready.value || world.value.traveling || areaTransition.value) {
+    callAttempts += 1
+    if (callAttempts < 30) callTimer = setTimeout(fireCall, 1500)
+    return
+  }
+  openPhone('normal')
+}
+
+function openPhone(variant = 'normal') {
+  if (phone.value || deathVisible.value) return
+  phone.value = { variant, stage: 'ringing', glitch: false }
+  callTranscript.value = CALL_TRANSCRIPTS[variant] ?? CALL_TRANSCRIPTS.normal
+  pauseActiveScenes()
+  const sound = getSoundManager()
+  sound.startRing()
+  if (callStageTimer) clearTimeout(callStageTimer)
+  callStageTimer = setTimeout(() => {
+    if (!phone.value) return
+    sound.stopRing()
+    if (variant === 'sicnorp') {
+      phone.value = { ...phone.value, stage: 'glitch', glitch: true }
+      sound.playVoice('sicnorpCall', { maxDuration: 6, volume: 0.95 })
+    } else {
+      phone.value = { ...phone.value, stage: 'talking' }
+      sound.playVoice(variant === 'intimidation' ? 'callIntim' : 'callBru', { volume: 0.95, maxDuration: variant === 'intimidation' ? 14 : 16 })
+    }
+  }, 1000)
+}
+
+function closePhone() {
+  if (callStageTimer) {
+    clearTimeout(callStageTimer)
+    callStageTimer = null
+  }
+  getSoundManager().stopRing()
+  phone.value = null
+}
+
+function acceptCall() {
+  if (!phone.value) return
+  const variant = phone.value.variant
+  if (variant === 'normal') {
+    markCallShownThisSession()
+    setBranch('accept')
+  }
+  closePhone()
+  startStoryScene(SCENES.STORY_STREET, { variant: 'day', from: 'phone' })
+}
+
+function declineCall() {
+  if (!phone.value) return
+  const variant = phone.value.variant
+  closePhone()
+  if (variant === 'intimidation') {
+    getSoundManager().play('error')
+    resumeActiveScenes()
+    return
+  }
+  markCallShownThisSession()
+  beginRent(gameState.balance)
+  startStoryScene(SCENES.BEDROOM, { from: 'story' })
+}
+
+function chooseSicnorp() {
+  if (!phone.value) return
+  const variant = phone.value.variant
+  if (variant === 'normal') markCallShownThisSession()
+  phone.value = { ...phone.value, stage: 'glitch', glitch: true, variant: 'sicnorp' }
+  const sound = getSoundManager()
+  sound.stopRing()
+  sound.playVoice('sicnorpCall', { maxDuration: 6, volume: 0.95 })
+  if (callStageTimer) clearTimeout(callStageTimer)
+  callStageTimer = setTimeout(() => {
+    callStageTimer = null
+    phone.value = null
+    setBranch('sicnorp')
+    startStoryScene(SCENES.STORY_STREET, { variant: 'night', from: 'phone' })
+  }, 3200)
+}
+
+function scheduleRentModal() {
+  if (world.value.scene !== 'bedroom') return
+  const story = getStory()
+  if (story.branch !== 'rent' || !story.rentDue) return
+  if (rentModal.value || phone.value || deathVisible.value) return
+  setTimeout(() => {
+    if (world.value.scene !== 'bedroom') return
+    const latest = getStory()
+    if (latest.branch === 'rent' && latest.rentDue > 0 && !phone.value && !deathVisible.value) {
+      rentModal.value = { amount: latest.rentDue, balance: gameState.balance }
+    }
+  }, 1600)
+}
+
+function goToSquare() {
+  rentModal.value = null
+  startStoryScene(SCENES.SQUARE)
+}
+
+function closeReward() {
+  rewardModal.value = null
+  showToast('Para o Brunão ligar de novo, saia e entre no jogo novamente.')
+}
+
+function reviveAfterDeath() {
+  deathVisible.value = false
+  phone.value = null
+  resetBranch()
+  startStoryScene(SCENES.BEDROOM, { from: 'story' })
+}
 
 function showToast(message) {
   toast.value = message
@@ -330,6 +574,16 @@ function requestMuseum() {
   if (museumDisabled.value) return
   closeShop()
   gameBus.emit(EVENTS.REQUEST_MUSEUM)
+}
+
+function requestVote() {
+  if (voteDisabled.value) return
+  gameBus.emit(EVENTS.REQUEST_VOTE)
+}
+
+function requestVoteExit() {
+  if (!ready.value || world.value.traveling) return
+  gameBus.emit(EVENTS.REQUEST_VOTE_EXIT)
 }
 
 function requestMuseumExit() {
@@ -441,8 +695,44 @@ watch(
   }
 )
 
+onMounted(() => {
+  const story = getStory()
+  if (story.branch && story.step !== 'rent-due') {
+    resetBranch()
+    clearCallSession()
+  }
+  if (import.meta.env.DEV) {
+    window.__phone = {
+      ring: (variant = 'normal') => openPhone(variant),
+      accept: () => acceptCall(),
+      decline: () => declineCall(),
+      sicnorp: () => chooseSicnorp(),
+      state: () => phone.value,
+      rent: () => rentModal.value,
+      reward: () => rewardModal.value,
+      death: () => deathVisible.value,
+      revive: () => reviveAfterDeath()
+    }
+    window.__story = {
+      get: getStory,
+      reset: () => {
+        resetBranch()
+        clearCallSession()
+        rentModal.value = null
+        rewardModal.value = null
+        deathVisible.value = false
+        phone.value = null
+        callArmed = false
+        armCallSoon()
+      }
+    }
+  }
+})
+
 onBeforeUnmount(() => {
   clearTouches()
+  if (callTimer) clearTimeout(callTimer)
+  if (callStageTimer) clearTimeout(callStageTimer)
   for (const unsubscribe of unsubscribers) unsubscribe()
   if (toastTimer) clearTimeout(toastTimer)
   if (dialogueTimer) clearTimeout(dialogueTimer)
@@ -458,7 +748,7 @@ onBeforeUnmount(() => {
       <span class="portrait-title">{{ portraitTitle }}</span>
     </header>
 
-    <section class="game-frame" :class="{ 'is-duck': isDuck, 'is-work': isWork, 'is-museum': isMuseum, 'has-dialogue': dialogue }" aria-label="Aventura do mascote">
+    <section class="game-frame" :class="{ 'is-duck': isDuck, 'is-work': isWork, 'is-museum': isMuseum, 'is-school': isSchool, 'is-story': isStory, 'is-ritual': isRitual, 'has-dialogue': dialogue }" aria-label="Aventura do mascote">
       <GameCanvas />
 
       <div class="hud">
@@ -468,11 +758,11 @@ onBeforeUnmount(() => {
         </div>
 
         <div v-if="world.area !== 'bus'" class="venue-badge" aria-hidden="true">
-          <span class="venue-kicker">{{ isDuck ? 'Duck Nightclub' : isWork ? 'CEASA' : isMuseum ? 'Museu do Branco' : 'mascote virtual' }}</span>
-          <span class="venue-name">{{ isDuck || isWork || isMuseum ? areaLabel : 'Quarto do Mascote' }}</span>
+          <span class="venue-kicker">{{ isDuck ? 'Duck Nightclub' : isWork ? 'CEASA' : isMuseum ? 'Museu do Branco' : isSchool ? 'seção eleitoral' : isStory ? (isRitual ? 'sicnorp' : 'história do 00') : 'mascote virtual' }}</span>
+          <span class="venue-name">{{ isDuck || isWork || isMuseum || isSchool || isStory ? areaLabel : 'Quarto do Mascote' }}</span>
         </div>
 
-        <div v-if="!isMuseum" class="wallet-chip" aria-label="Saldo virtual">
+        <div v-if="!isMuseum && !isSchool && !isRitual" class="wallet-chip" aria-label="Saldo virtual">
           <span>Saldo</span>
           <strong>$ {{ gameState.balance }}</strong>
         </div>
@@ -577,6 +867,25 @@ onBeforeUnmount(() => {
                 />
               </svg>
               <span>Museu</span>
+            </button>
+
+            <button
+              class="action-button ghost vote-button"
+              type="button"
+              :disabled="voteDisabled"
+              @click="requestVote"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M8.5 4.5h7v5h-7zM6 9.5h12M4.5 9.5h15V19a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19zM9.5 14h5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>Votar</span>
             </button>
 
             <button
@@ -740,6 +1049,27 @@ onBeforeUnmount(() => {
               <span>{{ world.area === 'museum-history' || world.area === 'museum-gallery' ? 'Museu' : 'Quarto' }}</span>
             </button>
           </template>
+
+          <template v-else-if="isSchool">
+            <button
+              class="action-button ghost"
+              type="button"
+              :disabled="world.traveling"
+              @click="requestVoteExit"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4 11.4 12 4l8 7.4M6.5 10v9h11v-9M10 19v-5h4v5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>{{ world.area === 'school-gym' ? 'Corredor' : 'Quarto' }}</span>
+            </button>
+          </template>
         </div>
 
         <nav v-if="isDuck && !world.traveling" class="area-nav" aria-label="Áreas da Duck">
@@ -756,7 +1086,7 @@ onBeforeUnmount(() => {
           </button>
         </nav>
 
-        <p v-if="!isMuseum" class="hint">{{ hintText }}</p>
+        <p v-if="!isMuseum && !isSchool && !isStory" class="hint">{{ hintText }}</p>
 
         <div v-if="workControlsVisible" class="work-controls" aria-label="Controles de movimento">
           <div class="dpad">
@@ -877,8 +1207,67 @@ onBeforeUnmount(() => {
           </section>
         </div>
       </Transition>
+
+      <Transition name="modal">
+        <div v-if="phone" class="modal-backdrop phone-backdrop" role="dialog" aria-modal="true" aria-label="Chamada do Brunão">
+          <section class="phone-card" :class="{ glitch: phone.glitch }">
+            <div class="phone-notch" aria-hidden="true"></div>
+            <span class="phone-kicker">
+              {{ phone.stage === 'ringing' ? 'CHAMADA RECEBIDA' : phone.glitch ? 'SINAL PERDIDO' : 'EM CHAMADA' }}
+            </span>
+            <img class="phone-avatar" :class="{ 'phone-avatar-dark': phone.glitch }" :src="callAvatar" alt="Brunão" />
+            <strong class="phone-caller">{{ phone.variant === 'sicnorp' ? '???' : 'BRUNÃO' }}</strong>
+            <span class="phone-sub">{{ phone.variant === 'intimidation' ? 'ligação insistente' : 'agora' }}</span>
+            <p class="phone-transcript">{{ callTranscript }}</p>
+            <div class="phone-actions">
+              <button class="phone-btn phone-accept" type="button" @click="acceptCall">Aceitar</button>
+              <button class="phone-btn phone-decline" type="button" @click="declineCall">Recusar</button>
+              <button class="phone-btn phone-sicnorp" type="button" @click="chooseSicnorp">sicnorp</button>
+            </div>
+          </section>
+        </div>
+      </Transition>
+
+      <Transition name="modal">
+        <div v-if="rentModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Aluguel vencido">
+          <section class="modal-card rent-card">
+            <span class="modal-kicker">ALUGUEL VENCIDO</span>
+            <h2>O aluguel chegou</h2>
+            <p>Aluguel: <strong>$ {{ rentModal.amount }}</strong></p>
+            <p class="shop-balance">Você tem <strong>$ {{ rentModal.balance }}</strong> — não dá pra pagar.</p>
+            <p class="shop-note">A única forma de conseguir dinheiro é aceitando a ligação do Brunão.</p>
+            <div class="modal-actions">
+              <button class="modal-action primary" type="button" @click="goToSquare">Ir para a praça</button>
+            </div>
+          </section>
+        </div>
+      </Transition>
+
+      <Transition name="modal">
+        <div v-if="rewardModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Pagamento do Brunão">
+          <section class="modal-card reward-card">
+            <span class="modal-kicker">CASA DO BRUNÃO</span>
+            <h2>+ $ {{ rewardModal.reward }}</h2>
+            <p v-if="rewardModal.rentPaid">Aluguel de <strong>$ {{ rewardModal.rent }}</strong> pago automaticamente.</p>
+            <p class="shop-balance">Saldo atual: <strong>$ {{ rewardModal.balance }}</strong></p>
+            <p class="shop-note">Para o Brunão te ligar de novo, saia e entre no jogo novamente.</p>
+            <div class="modal-actions">
+              <button class="modal-action primary" type="button" @click="closeReward">Voltar para casa</button>
+            </div>
+          </section>
+        </div>
+      </Transition>
+
+      <div v-if="deathVisible" class="death-overlay" role="dialog" aria-modal="true" aria-label="Fim do 00 do Paineiras">
+        <div class="death-card">
+          <span class="death-kicker">SICNorp</span>
+          <h2>O 00 do Paineiras morreu</h2>
+          <p>O Brunão deu o golpe final.</p>
+          <button class="action-button primary" type="button" @click="reviveAfterDeath">Renascer no quarto</button>
+        </div>
+      </div>
     </section>
 
-    <p v-if="!isMuseum" class="portrait-tip">{{ hintText }}</p>
+    <p v-if="!isMuseum && !isSchool && !isStory" class="portrait-tip">{{ hintText }}</p>
   </main>
 </template>

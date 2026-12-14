@@ -1,4 +1,4 @@
-# Quarto do Mascote & Duck
+﻿# Quarto do Mascote & Duck
 
 Jogo de mascote virtual 2D no navegador, feito com Vue 3, Vite e Phaser 3. O Mbranco conversa, pisca, acena, descansa no quarto e pode ir para a balada Duck, onde dança, bebe um gin e curte o camarote.
 
@@ -68,9 +68,20 @@ src/
       DialogueSystem.js
       InteractiveRegistry.js
       SoundManager.js
+    scenes/
+      SchoolScene.js        corredor da seção eleitoral
+      SchoolVoteScene.js    ginásio com urna 13/22/67/00
+      StoryStreetScene.js   ponto de ônibus da história (dia/noite)
+      StoryBusScene.js      ônibus (linha 101 ou 666)
+      HouseExteriorScene.js fachada da casa do Brunão
+      HouseInteriorScene.js sala (gin, narguilé, quarto)
+      SquareScene.js        praça do aluguel
+      OcaExteriorScene.js   oca na mata
+      OcaRitualScene.js     ritual + minigame de estacas
 scripts/
   process-assets.mjs     pipeline do quarto
   process-v2-assets.mjs  pipeline da Duck e animações
+  process-school-assets.mjs pipeline da escola
 docs/ASSETS.md           catálogo de assets
 ```
 
@@ -134,6 +145,7 @@ Os áudios ficam em `public/audio/` e tocam junto com as falas escritas; o botã
 - **Chegada na Duck**: toca `oi-levi.mp3`; durante a noite também podem tocar `voce-e-fiot.mp3` e `boi.mp3`.
 - **Trabalhando no CEASA**: podem tocar `se-o-lula-ganhar.mp3`, `suave.mp3` e `solta-carta.mp3`.
 - **Apertando interagir demais**: o Mbranco fala `para.mp3`.
+- **Indo votar**: toca `eu-vou-votar.mp3`; **confirmando o voto**: toca `depois-de-votar.mp3`; **apertando interagir demais na escola**: toca `sequencia-de-baco.mp3`.
 
 ### Bar e camarote
 
@@ -141,8 +153,34 @@ Os áudios ficam em `public/audio/` e tocam junto com as falas escritas; o botã
 - O camarote permite convidar Bia, João caga grosso e Miguel bigode; os convidados aparecem no cenário e ficam salvos.
 - Compras com saldo insuficiente são recusadas e não deixam o saldo negativo.
 
+### Votação na escola
+
+O ciclo agora inclui a **seção eleitoral**: o botão **Votar** aparece no quarto, junto com Museu e Balada.
+
+1. O Mbranco fala "eu vou votar" e chega ao **corredor da escola** (armários, cabines com cortina e a porta de vidro).
+2. Ande até o ginásio e pressione **E**; dentro dele, chegue perto da **URNA ELETRÔNICA** e pressione **E** de novo.
+3. Na urna, digite o número e **CONFIRMA** (ou **CORRIGE** para recomeçar). Números que não fecham candidato viram **voto nulo**.
+4. Três opções viram candidato na tela: **13 LULA (PT)**, **22 BOLSONARO (PL)** e **00 MBRANCO (PAINEIRAS)** — o próprio personagem.
+5. Ao confirmar, a urna mostra **FIM**, o Mbranco comemora, toca `depois-de-votar.mp3` e ele volta para o quarto.
+
+- Cada voto fica salvo em `localStorage` na chave `mbranco.school.save.v1`; é possível votar de novo quando quiser (o histórico guarda os últimos 50).
+- Apertar **E** muitas vezes seguidas dentro da escola dispara o easter egg `sequencia-de-baco.mp3`.
+- **Esc** volta do ginásio para o corredor ou sai da urna.
+
 ### Limitações conhecidas
 
 - Não existe sprite dedicado de Mbranco carregando caixa; a caixa é um overlay que acompanha o corpo usando os frames de idle/walk existentes.
 - O ônibus e a porta de embarque usam o cenário ilustrado, com marcadores e transições em Phaser; não há sprite separado do veículo.
 - Maçãs e laranjas aparecem nos cenários, mas a tarefa usa tomate, alface e banana. O asset de cenoura existe e fica reservado para uma expansão.
+
+## Ligação do Brunão (história com 3 ramos)
+
+A partir do momento em que o jogo carrega, o celular pode tocar em **qualquer lugar** (5 s a 55 s, nunca depois de 1 minuto). A ligação aparece **uma vez por sessão**: recarregou o jogo, ela pode voltar. O overlay tem 3 opções: **Aceitar**, **Recusar** e **sicnorp**.
+
+- **Aceitar**: ponto de ônibus (dia) → ônibus 101 → casa do Brunão → **conversar com o Brunão (E)** → beber gin (E) → fumar o narguilé (E) → música romântica → porta do quarto → **cerca de 18 s no quarto** → ele sai, comenta que "foi muito bom" → **+$ 500** → volta ao quarto. As interações têm tempos de animação e o jogo avisa quando é cedo demais ("Calma, boi..."). Para o Brunão ligar de novo, saia e entre no jogo novamente.
+- **Recusar**: o aluguel chega **sempre maior que o saldo** (saldo + $ 200). Sem dinheiro, o jogo manda para a **praça**; lá o Brunão liga de novo, insistindo (variante intimidadora). Aceitar repete o caminho da casa e, no fim, o **aluguel é pago automaticamente** com o prêmio.
+- **sicnorp**: a ligação cai de forma estranha (áudio curto, sem vazar para as próximas cenas), o jogo vai para o **ponto noturno**, **ônibus 666**, **oca**, venda nos olhos e **ritual** no pentagrama. O ritual é mais lento: **E** para fincar cada estaca, com intervalo entre elas, e os áudios são **apenas os gemidos**. No fim o Brunão dá o golpe final e o **00 morre** — o dinheiro é mantido e o jogo reinicia no quarto.
+
+Regras de estado: progresso em `mbranco.story.save.v1` (localStorage) e controle de "ligação da sessão" em `sessionStorage`. Recarregar no meio de um ramo reinicia o ramo (sem duplicar prêmio).
+
+Arquivos: imagens em `assets-source/story/` → `public/assets/story/`; áudios em `assets-source/story/audio/` → `public/audio/story/`. Pipeline: `scripts/process-story-assets.mjs` (incluído em `npm run assets`).

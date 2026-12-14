@@ -1,4 +1,4 @@
-﻿export const EVENTS = {
+export const EVENTS = {
   READY: 'game:ready',
   REQUEST_WAVE: 'ui:request-wave',
   REQUEST_CLUB: 'ui:request-club',
@@ -9,6 +9,7 @@
   REQUEST_WORK: 'ui:request-work',
   REQUEST_MUSEUM: 'ui:request-museum',
   REQUEST_MUSEUM_EXIT: 'ui:request-museum-exit',
+  REQUEST_VOTE: 'ui:request-vote',
   REQUEST_WORK_INTERACT: 'ui:request-work-interact',
   REQUEST_WORK_RETURN: 'ui:request-work-return',
   WORK_MOVE: 'ui:work-move',
@@ -27,5 +28,8 @@
   OPEN_DRINK_MENU: 'game:open-drink-menu',
   OPEN_GUEST_MENU: 'game:open-guest-menu',
   DUCK_DRINK_BOUGHT: 'game:duck-drink-bought',
-  DUCK_GUEST_INVITED: 'game:duck-guest-invited'
+  DUCK_GUEST_INVITED: 'game:duck-guest-invited',
+  PHONE_RING: 'game:phone-ring',
+  STORY_REWARD: 'game:story-reward',
+  STORY_DEATH: 'game:story-death'
 }

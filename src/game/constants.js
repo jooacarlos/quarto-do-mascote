@@ -11,7 +11,16 @@ export const SCENES = {
   MUSEUM_FACADE: 'MuseumFacadeScene',
   MUSEUM: 'MuseumScene',
   HISTORY_BOARD: 'HistoryBoardScene',
-  MUSEUM_GALLERY: 'MuseumGalleryScene'
+  MUSEUM_GALLERY: 'MuseumGalleryScene',
+  SCHOOL: 'SchoolScene',
+  SCHOOL_VOTE: 'SchoolVoteScene',
+  STORY_STREET: 'StoryStreetScene',
+  STORY_BUS: 'StoryBusScene',
+  HOUSE_EXTERIOR: 'HouseExteriorScene',
+  HOUSE_INTERIOR: 'HouseInteriorScene',
+  SQUARE: 'SquareScene',
+  OCA_EXTERIOR: 'OcaExteriorScene',
+  OCA_RITUAL: 'OcaRitualScene'
 }
 export const SCENE_KEY = SCENES.BEDROOM
 export const ASSET_BASE = `${import.meta.env.BASE_URL}assets/`
@@ -25,7 +34,17 @@ export const VOICE_LINES = {
   workLula: 'se-o-lula-ganhar.mp3',
   workSuave: 'suave.mp3',
   workCarta: 'solta-carta.mp3',
-  stop: 'para.mp3'
+  voteTrip: 'eu-vou-votar.mp3',
+  voteBaco: 'sequencia-de-baco.mp3',
+  voteDone: 'depois-de-votar.mp3',
+  stop: 'para.mp3',
+  callBru: 'story/call-brunao.mp3',
+  callIntim: 'story/call-intimidacao.mp3',
+  arriveHouse: 'story/arrive-house.mp3',
+  sicnorpCall: 'story/sicnorp-call.ogg',
+  scream: 'story/scream.ogg',
+  finalBlow: 'story/final-blow.ogg',
+  moans: 'story/room-sounds.ogg'
 }
 
 export const AREA_LABELS = {
@@ -42,5 +61,14 @@ export const AREA_LABELS = {
   'museum-facade': 'Entrada do Museu',
   'museum-lobby': 'Paineiras',
   'museum-gallery': 'Galeria de Amigos',
-  'museum-history': 'HistoryBoard'
+  'museum-history': 'HistoryBoard',
+  school: 'Escola - Corredor',
+  'school-gym': 'Ginásio de Votação',
+  'story-street': 'Ponto de Ônibus',
+  'story-bus': 'Ônibus',
+  'house-exterior': 'Casa do Brunão',
+  'house-inside': 'Sala do Brunão',
+  square: 'Praça',
+  'oca-exterior': 'Oca',
+  'oca-ritual': 'Ritual'
 }

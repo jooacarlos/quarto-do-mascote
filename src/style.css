@@ -1547,3 +1547,214 @@ button {
     display: inline;
   }
 }
+
+.game-frame.is-school {
+  border-color: rgba(126, 231, 170, 0.34);
+  box-shadow:
+    0 30px 100px rgba(12, 46, 32, 0.5),
+    0 8px 30px rgba(0, 0, 0, 0.42),
+    inset 0 0 0 1px rgba(214, 255, 232, 0.07);
+}
+
+.game-frame.is-school .venue-name {
+  color: #eafff3;
+  text-shadow: 0 0 14px rgba(126, 231, 170, 0.5);
+}
+
+.action-button.vote-button {
+  border-color: rgba(126, 231, 170, 0.42);
+  background: rgba(10, 40, 28, 0.7);
+}
+
+.action-button.vote-button:hover:not(:disabled) {
+  background: rgba(16, 62, 42, 0.86);
+}
+
+@media (max-width: 430px) {
+  .action-button.vote-button {
+    width: auto;
+    padding: 0 12px;
+    border-radius: 999px;
+  }
+
+  .action-button.vote-button span {
+    display: inline;
+  }
+}
+
+/* ===== Historia do Brunao: ligacao, aluguel, premio e morte ===== */
+.phone-backdrop {
+  align-items: center;
+}
+
+.phone-card {
+  position: relative;
+  width: min(360px, 86vw);
+  border-radius: 38px;
+  padding: 26px 20px 22px;
+  background: linear-gradient(160deg, #101623 0%, #0a0e16 60%, #070a10 100%);
+  border: 2px solid rgba(159, 232, 200, 0.25);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+  text-align: center;
+  color: #eafff3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.phone-notch {
+  width: 110px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  margin-bottom: 8px;
+}
+
+.phone-kicker {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #9fe8c8;
+}
+
+.phone-avatar {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 50%;
+  border: 3px solid rgba(159, 232, 200, 0.5);
+  background: #16202c;
+  margin: 8px 0 2px;
+}
+
+.phone-avatar-dark {
+  filter: grayscale(1) contrast(1.35) brightness(0.72) sepia(0.4) hue-rotate(-35deg);
+  border-color: #ff6b6b;
+}
+
+.phone-caller {
+  font-size: 24px;
+  letter-spacing: 2px;
+}
+
+.phone-sub {
+  font-size: 12px;
+  color: #9db3c0;
+}
+
+.phone-transcript {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #cfe9dc;
+  background: rgba(4, 12, 10, 0.6);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 8px 0 4px;
+  min-height: 58px;
+}
+
+.phone-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.phone-btn {
+  border: none;
+  border-radius: 12px;
+  padding: 11px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.phone-accept {
+  background: #2e9e5b;
+  color: #fff;
+}
+
+.phone-decline {
+  background: #a33a3a;
+  color: #fff;
+}
+
+.phone-sicnorp {
+  background: #140b14;
+  color: #c9b0ff;
+  border: 1px solid rgba(160, 90, 255, 0.45);
+  font-style: italic;
+  letter-spacing: 4px;
+}
+
+.phone-btn:hover {
+  filter: brightness(1.12);
+}
+
+.phone-card.glitch {
+  animation: phone-glitch 0.35s steps(2) infinite;
+}
+
+.phone-card.glitch .phone-transcript {
+  color: #ffb0c8;
+}
+
+@keyframes phone-glitch {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-2px, 1px) skewX(0.5deg); }
+  50% { transform: translate(2px, -1px); }
+  75% { transform: translate(-1px, 2px) skewX(-0.5deg); }
+  100% { transform: translate(0, 0); }
+}
+
+.death-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(40, 0, 4, 0.75), rgba(0, 0, 0, 0.97) 70%);
+  animation: death-in 1.2s ease both;
+}
+
+.death-card {
+  text-align: center;
+  color: #ffdede;
+  max-width: 440px;
+  padding: 26px;
+}
+
+.death-kicker {
+  letter-spacing: 8px;
+  font-size: 12px;
+  color: #ff5d5d;
+}
+
+.death-card h2 {
+  margin: 10px 0 8px;
+  font-size: 30px;
+  letter-spacing: 1px;
+}
+
+.death-card p {
+  color: #d8a6a6;
+  margin-bottom: 18px;
+}
+
+@keyframes death-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.game-frame.is-story .venue-kicker {
+  color: #ffd9a8;
+}
+
+.game-frame.is-ritual .status-pill {
+  border-color: rgba(255, 90, 90, 0.5);
+}

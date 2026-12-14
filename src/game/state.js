@@ -250,6 +250,14 @@ export function inviteGuest(guestId) {
   return { ok: true, guest }
 }
 
+export function addMoney(amount) {
+  const value = Number(amount)
+  if (!Number.isFinite(value)) return gameState.balance
+  gameState.balance = Math.max(0, Math.round(gameState.balance + value))
+  saveState()
+  return gameState.balance
+}
+
 export function walletLabel() {
   return `$ ${gameState.balance}`
 }
