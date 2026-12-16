@@ -298,6 +298,7 @@ export default class SchoolVoteScene extends Phaser.Scene {
     this.player?.setLocked(true)
     this.setPrompt('')
     this.soundManager.play('ui')
+    gameBus.emit(EVENTS.MOVE_LOCK, true)
     this.applyUrnaZoom(true)
     this.buildUrnaPanel()
   }
@@ -656,6 +657,7 @@ export default class SchoolVoteScene extends Phaser.Scene {
     this.urnaContainer?.destroy()
     this.urnaContainer = null
     this.player?.setLocked(false)
+    gameBus.emit(EVENTS.MOVE_LOCK, false)
     this.applyUrnaZoom(false)
   }
 
@@ -663,6 +665,7 @@ export default class SchoolVoteScene extends Phaser.Scene {
     this.urnaContainer?.destroy()
     this.urnaContainer = null
     this.urnaOpen = false
+    gameBus.emit(EVENTS.MOVE_LOCK, false)
     this.applyUrnaZoom(false)
     this.leaveToBedroom()
   }

@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import { addSoftShadow } from '../effects.js'
+import { getGlobalMove } from '../controls.js'
 
 const PLAYER_HEIGHT = 380
 const FOOT_WIDTH = 74
@@ -143,8 +144,14 @@ export default class WorkPlayer {
     if (this.cursors.up.isDown || this.keys.up.isDown) y -= 1
     if (this.cursors.down.isDown || this.keys.down.isDown) y += 1
     if (x === 0 && y === 0) {
-      x = this.touch.x
-      y = this.touch.y
+      const globalMove = getGlobalMove()
+      if (Math.hypot(globalMove.x, globalMove.y) > 0.12) {
+        x = globalMove.x
+        y = globalMove.y
+      } else {
+        x = this.touch.x
+        y = this.touch.y
+      }
     }
 
     const length = Math.hypot(x, y)

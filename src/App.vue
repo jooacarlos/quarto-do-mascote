@@ -6,6 +6,7 @@ import { gameBus } from './game/bus.js'
 import { AREA_LABELS, SCENES } from './game/constants.js'
 import { DRINKS, GUESTS, buyDrink, gameState, inviteGuest } from './game/state.js'
 import { getGameInstance, pauseActiveScenes, resumeActiveScenes, startStoryScene } from './game/gameBridge.js'
+import { clearGlobalMove, setGlobalMove } from './game/controls.js'
 import { getSoundManager } from './game/systems/SoundManager.js'
 import {
   beginRent,
@@ -37,6 +38,8 @@ const rentModal = ref(null)
 const rewardModal = ref(null)
 const deathVisible = ref(false)
 const rotateLocked = ref(false)
+const isTouch = ref(false)
+const moveLocked = ref(false)
 const callAvatar = `${import.meta.env.BASE_URL}assets/story/brunao-host.webp`
 let callTimer = null
 let callStageTimer = null
@@ -45,7 +48,11 @@ let callArmed = false
 let rotateQuery = null
 let rotateMediaHandler = null
 let rotateFallbackHandler = null
+let touchQuery = null
+let touchMediaHandler = null
+let windowBlurHandler = null
 const ROTATE_QUERY = '(orientation: portrait) and (pointer: coarse)'
+const TOUCH_QUERY = '(pointer: coarse)'
 const activeTouches = new Set()
 let toastTimer = null
 let dialogueTimer = null
@@ -100,6 +107,7 @@ const unsubscribers = [
     toast.value = ''
     areaTransition.value = false
     travelDirection.value = null
+    moveLocked.value = false
     if (location.scene === 'bedroom') scheduleRentModal()
   }),
   gameBus.on(EVENTS.TRAVEL_STATE, (payload) => {
@@ -181,6 +189,10 @@ const unsubscribers = [
     const sound = getSoundManager()
     sound.stopRing()
     sound.stopMusic()
+  }),
+  gameBus.on(EVENTS.MOVE_LOCK, (locked) => {
+    moveLocked.value = Boolean(locked)
+    resetMovement()
   })
 ]
 
@@ -406,8 +418,34 @@ const contextDisabled = computed(() => {
   return false
 })
 
-const workControlsVisible = computed(
-  () => isWork.value && workState.value?.controls !== false && !world.value.traveling
+const canFreeMove = computed(() => {
+  const scene = world.value.scene
+  const area = world.value.area
+  if (scene === 'work') return workState.value?.controls !== false
+  if (
+    ['story-street', 'house-exterior', 'house-inside', 'square', 'oca-exterior', 'school'].includes(
+      scene
+    )
+  ) {
+    return true
+  }
+  if (scene === 'museum') return area === 'museum-lobby' || area === 'museum-gallery'
+  return false
+})
+
+const moveControlsVisible = computed(
+  () =>
+    ready.value &&
+    canFreeMove.value &&
+    !world.value.traveling &&
+    !areaTransition.value &&
+    !phone.value &&
+    !deathVisible.value &&
+    !rotateLocked.value &&
+    !moveLocked.value &&
+    !rewardModal.value &&
+    !rentModal.value &&
+    (isWork.value || isTouch.value)
 )
 
 const progressPercent = computed(() => {
@@ -657,7 +695,14 @@ function emitTouchMove() {
     (activeTouches.has('right') ? 1 : 0) - (activeTouches.has('left') ? 1 : 0)
   const y =
     (activeTouches.has('down') ? 1 : 0) - (activeTouches.has('up') ? 1 : 0)
+  setGlobalMove(x, y)
   gameBus.emit(EVENTS.WORK_MOVE, { x, y })
+}
+
+function resetMovement() {
+  if (activeTouches.size > 0) activeTouches.clear()
+  clearGlobalMove()
+  gameBus.emit(EVENTS.WORK_MOVE, { x: 0, y: 0 })
 }
 
 function pressMove(direction, event) {
@@ -722,6 +767,7 @@ watch(
   () => [world.value.scene, world.value.area],
   () => {
     closeShop()
+    resetMovement()
   }
 )
 
@@ -739,6 +785,15 @@ onMounted(() => {
     rotateFallbackHandler = () => evaluateRotateLock()
     window.addEventListener('orientationchange', rotateFallbackHandler)
     window.addEventListener('resize', rotateFallbackHandler)
+    touchQuery = window.matchMedia(TOUCH_QUERY)
+    isTouch.value = touchQuery.matches
+    touchMediaHandler = (event) => {
+      isTouch.value = event.matches
+    }
+    touchQuery.addEventListener?.('change', touchMediaHandler)
+    windowBlurHandler = () => resetMovement()
+    window.addEventListener('blur', windowBlurHandler)
+    document.addEventListener('visibilitychange', windowBlurHandler)
   }
   if (import.meta.env.DEV) {
     window.__phone = {
@@ -770,10 +825,16 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearTouches()
+  resetMovement()
   rotateQuery?.removeEventListener?.('change', rotateMediaHandler)
+  touchQuery?.removeEventListener?.('change', touchMediaHandler)
   if (rotateFallbackHandler) {
     window.removeEventListener('orientationchange', rotateFallbackHandler)
     window.removeEventListener('resize', rotateFallbackHandler)
+  }
+  if (windowBlurHandler) {
+    window.removeEventListener('blur', windowBlurHandler)
+    document.removeEventListener('visibilitychange', windowBlurHandler)
   }
   if (callTimer) clearTimeout(callTimer)
   if (callStageTimer) clearTimeout(callStageTimer)
@@ -1133,7 +1194,7 @@ onBeforeUnmount(() => {
 
         <p v-if="!isMuseum && !isSchool && !isStory" class="hint">{{ hintText }}</p>
 
-        <div v-if="workControlsVisible" class="work-controls" aria-label="Controles de movimento">
+        <div v-if="moveControlsVisible" class="work-controls" :class="{ 'is-floating': !isWork }" aria-label="Controles de movimento">
           <div class="dpad">
             <button
               class="dpad-button up"

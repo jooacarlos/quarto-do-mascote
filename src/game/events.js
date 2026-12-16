@@ -31,5 +31,6 @@ export const EVENTS = {
   DUCK_GUEST_INVITED: 'game:duck-guest-invited',
   PHONE_RING: 'game:phone-ring',
   STORY_REWARD: 'game:story-reward',
-  STORY_DEATH: 'game:story-death'
+  STORY_DEATH: 'game:story-death',
+  MOVE_LOCK: 'game:move-lock'
 }

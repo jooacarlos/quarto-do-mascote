@@ -1979,3 +1979,271 @@ button {
     padding: 4px 9px;
   }
 }
+
+/* ==========================================================================
+   Controle de movimento (D-pad) flutuante + modais compactos
+   - .work-controls existe no CEASA (base) e vira flutuante nas demais cenas
+     caminhaveis no toque (.is-floating), posicionado acima do canto reservado
+     ao badge (bottom 74; badge ~64px) e a direita, longe do balao/dock.
+   ========================================================================== */
+.work-controls.is-floating {
+  inset: auto 10px 74px auto;
+  padding: 0;
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+
+.work-controls.is-floating .work-action {
+  display: none;
+}
+
+.work-controls.is-floating .dpad {
+  grid-template-columns: repeat(3, 38px);
+  grid-template-rows: repeat(3, 38px);
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(12, 8, 16, 0.55);
+}
+
+.work-controls.is-floating .dpad-button {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(52, 38, 62, 0.72);
+  color: #fff2fa;
+  font-size: 15px;
+}
+
+.work-controls.is-floating .dpad-center {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.work-controls.is-floating .dpad-button:active {
+  background: rgba(246, 185, 110, 0.85);
+  color: #26170a;
+}
+
+@media (max-width: 900px), (max-height: 520px) {
+  /* CEASA: mantem dpad a esquerda e "Interagir" longe do canto do badge */
+  .work-controls:not(.is-floating) {
+    right: 210px;
+    padding: 8px;
+  }
+
+  .work-controls:not(.is-floating) .dpad {
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(3, 38px);
+  }
+
+  /* Modais cabem sem scroll em telas curtas */
+  .modal-backdrop {
+    padding:
+      calc(8px + var(--safe-top))
+      calc(8px + var(--safe-right))
+      calc(8px + var(--safe-bottom))
+      calc(8px + var(--safe-left));
+  }
+
+  .modal-card {
+    width: min(560px, 96%);
+    max-height: 96%;
+    padding: 12px 14px;
+    border-radius: 16px;
+  }
+
+  .modal-head {
+    gap: 8px;
+  }
+
+  .modal-kicker {
+    font-size: 9px;
+  }
+
+  .modal-card h2 {
+    margin: 2px 0 6px;
+    font-size: 19px;
+  }
+
+  .modal-card p {
+    margin-bottom: 6px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .shop-balance {
+    margin-bottom: 6px;
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+
+  .shop-list {
+    gap: 5px;
+    margin: 6px 0;
+  }
+
+  .shop-list li {
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 10px;
+  }
+
+  .shop-item-copy {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .shop-card .shop-item-copy span {
+    display: none;
+  }
+
+  .shop-card .shop-note {
+    display: none;
+  }
+
+  .modal-action {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .modal-actions {
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .modal-close {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* Telas muito curtas (barras de navegador em paisagem) */
+@media (max-height: 330px) and (orientation: landscape) {
+  .work-controls.is-floating {
+    bottom: 68px;
+  }
+
+  .work-controls.is-floating .dpad {
+    grid-template-columns: repeat(3, 32px);
+    grid-template-rows: repeat(3, 32px);
+    gap: 2px;
+    padding: 4px;
+    border-radius: 14px;
+  }
+
+  .work-controls.is-floating .dpad-button {
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .work-controls:not(.is-floating) .dpad {
+    grid-template-columns: repeat(3, 32px);
+    grid-template-rows: repeat(3, 32px);
+    gap: 2px;
+    padding: 4px;
+  }
+
+  /* Ligacao em uma linha de acoes para caber em ~270px de altura */
+  .phone-card {
+    width: min(430px, 86vw);
+    max-height: 96dvh;
+    padding: 10px 12px;
+    border-radius: 24px;
+    gap: 3px;
+  }
+
+  .phone-notch {
+    display: none;
+  }
+
+  .phone-avatar {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+  }
+
+  .phone-caller {
+    font-size: 16px;
+  }
+
+  .phone-sub {
+    display: none;
+  }
+
+  .phone-transcript {
+    min-height: 0;
+    margin: 2px 0;
+    padding: 5px 8px;
+    font-size: 10.5px;
+  }
+
+  .phone-actions {
+    flex-direction: row;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .phone-btn {
+    flex: 1;
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+}
+/* Modais em altura muito curta (<=330px): compactacao extra para nao rolar */
+@media (max-height: 330px) and (orientation: landscape) {
+  .modal-card {
+    padding: 8px 10px;
+    border-radius: 14px;
+  }
+
+  .modal-kicker {
+    font-size: 8px;
+  }
+
+  .modal-card h2 {
+    margin: 1px 0 4px;
+    font-size: 16px;
+  }
+
+  .modal-card p {
+    margin-bottom: 4px;
+    font-size: 11px;
+  }
+
+  .shop-balance {
+    margin-bottom: 4px;
+    padding: 3px 7px;
+    font-size: 10px;
+  }
+
+  .shop-list {
+    gap: 4px;
+    margin: 4px 0;
+  }
+
+  .shop-list li {
+    padding: 3px 7px;
+  }
+
+  .shop-item-copy strong {
+    font-size: 11px;
+  }
+
+  .modal-action {
+    min-height: 28px;
+    padding: 0 9px;
+    font-size: 10.5px;
+  }
+
+  .modal-actions {
+    margin-top: 6px;
+  }
+}
+@media (max-height: 330px) and (orientation: landscape) {
+  .shop-card {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .shop-list {
+    margin: 3px 0;
+  }
+}
