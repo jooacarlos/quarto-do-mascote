@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import GameCanvas from './components/GameCanvas.vue'
 import { EVENTS } from './game/events.js'
@@ -806,13 +806,9 @@ onBeforeUnmount(() => {
           <span class="venue-name">{{ isDuck || isWork || isMuseum || isSchool || isStory ? areaLabel : 'Quarto do Mascote' }}</span>
         </div>
 
-        <div v-if="!isMuseum && !isSchool && !isRitual" class="wallet-chip" aria-label="Saldo virtual">
-          <span>Saldo</span>
-          <strong>$ {{ gameState.balance }}</strong>
-        </div>
-
-        <button
-          class="icon-button sound-button"
+        <div class="hud-top-right">
+          <button
+            class="icon-button sound-button"
           type="button"
           :aria-label="soundOn ? 'Desligar som' : 'Ligar som'"
           :aria-pressed="!soundOn"
@@ -840,7 +836,12 @@ onBeforeUnmount(() => {
               stroke-linecap="round"
             />
           </svg>
-        </button>
+          </button>
+          <div v-if="!isMuseum && !isSchool && !isRitual" class="wallet-chip" aria-label="Saldo virtual">
+            <span>Saldo</span>
+            <strong>$ {{ gameState.balance }}</strong>
+          </div>
+        </div>
 
         <Transition name="dialogue">
           <div v-if="dialogue" class="dialogue-bubble" role="status" aria-live="polite">
@@ -876,7 +877,7 @@ onBeforeUnmount(() => {
         <div v-if="!world.traveling" class="action-bar">
           <template v-if="isHome">
             <button
-              class="action-button work-button"
+              class="action-button work-button" aria-label="Ir Trabalhar"
               type="button"
               :disabled="workDisabled"
               @click="requestWork"
@@ -895,7 +896,7 @@ onBeforeUnmount(() => {
             </button>
 
             <button
-              class="action-button ghost museum-button"
+              class="action-button ghost museum-button" aria-label="Museu"
               type="button"
               :disabled="museumDisabled"
               @click="requestMuseum"
@@ -914,7 +915,7 @@ onBeforeUnmount(() => {
             </button>
 
             <button
-              class="action-button ghost vote-button"
+              class="action-button ghost vote-button" aria-label="Votar"
               type="button"
               :disabled="voteDisabled"
               @click="requestVote"
@@ -933,9 +934,9 @@ onBeforeUnmount(() => {
             </button>
 
             <button
-              class="action-button ghost"
+              class="action-button ghost wave-button"
               type="button"
-              :disabled="waveDisabled"
+              :disabled="waveDisabled" aria-label="Acenar"
               @click="requestWave"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -952,9 +953,9 @@ onBeforeUnmount(() => {
             </button>
 
             <button
-              class="action-button ghost"
+              class="action-button ghost talk-button"
               type="button"
-              :disabled="talkDisabled"
+              :disabled="talkDisabled" aria-label="Conversar"
               @click="requestTalk"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -973,7 +974,7 @@ onBeforeUnmount(() => {
             </button>
 
             <button
-              class="action-button primary club-button"
+              class="action-button primary club-button" aria-label="Balada"
               type="button"
               :disabled="clubDisabled"
               @click="requestClub"
@@ -995,9 +996,9 @@ onBeforeUnmount(() => {
 
           <template v-else-if="isDuck">
             <button
-              class="action-button ghost"
+              class="action-button ghost duck-return-button"
               type="button"
-              :disabled="travelDisabled"
+              :disabled="travelDisabled" aria-label="Quarto"
               @click="requestReturn"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1015,7 +1016,7 @@ onBeforeUnmount(() => {
 
             <button
               v-if="contextAction"
-              class="action-button primary"
+              class="action-button primary" :aria-label="contextAction.label"
               type="button"
               :disabled="contextDisabled"
               @click="requestInteract"
@@ -1053,9 +1054,9 @@ onBeforeUnmount(() => {
             </button>
 
             <button
-              class="action-button ghost"
+              class="action-button ghost talk-button"
               type="button"
-              :disabled="talkDisabled"
+              :disabled="talkDisabled" aria-label="Conversar"
               @click="requestTalk"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1075,10 +1076,10 @@ onBeforeUnmount(() => {
 
           <template v-else-if="isMuseum">
             <button
-              class="action-button ghost"
+              class="action-button ghost exit-button"
               type="button"
               :disabled="world.traveling"
-              @click="requestMuseumExit"
+              @click="requestMuseumExit" :aria-label="world.area === 'museum-history' || world.area === 'museum-gallery' ? 'Voltar ao museu' : 'Voltar ao quarto'"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -1096,10 +1097,10 @@ onBeforeUnmount(() => {
 
           <template v-else-if="isSchool">
             <button
-              class="action-button ghost"
+              class="action-button ghost exit-button"
               type="button"
               :disabled="world.traveling"
-              @click="requestVoteExit"
+              @click="requestVoteExit" :aria-label="world.area === 'school-gym' ? 'Voltar ao corredor' : 'Voltar ao quarto'"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path

@@ -80,15 +80,30 @@ button {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  --stage-base: #1d1227;
+  --stage-glow: rgba(167, 108, 214, 0.22);
   background:
-    radial-gradient(1200px 700px at 50% 42%, #33203f 0%, #1d1227 50%, #0d0913 100%);
+    radial-gradient(46% 120% at 0% 50%, var(--stage-glow), transparent 72%),
+    radial-gradient(46% 120% at 100% 50%, var(--stage-glow), transparent 72%),
+    radial-gradient(120% 140% at 50% 45%, #2b1a37 0%, var(--stage-base) 55%, #0c0812 100%);
   isolation: isolate;
+}
+
+/* Palco 16:9: contorno sutil separando o canvas do fundo tematico */
+.canvas-host canvas {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 22px 60px rgba(0, 0, 0, 0.5);
 }
 
 /* Fundo tematico das sobras de proporcao (canvas 16:9 centralizado por cima) */
 .game-frame.is-duck {
+  --stage-base: #24132f;
+  --stage-glow: rgba(255, 99, 220, 0.26);
   background:
-    radial-gradient(1200px 700px at 50% 42%, #4a1a52 0%, #24132f 50%, #0e0814 100%);
+    radial-gradient(46% 120% at 0% 50%, var(--stage-glow), transparent 72%),
+    radial-gradient(46% 120% at 100% 50%, var(--stage-glow), transparent 72%),
+    radial-gradient(120% 140% at 50% 45%, #34163e 0%, var(--stage-base) 55%, #0b0611 100%);
 }
 
 .game-frame::after {
@@ -190,10 +205,19 @@ button {
   text-shadow: 0 0 14px rgba(246, 185, 110, 0.42);
 }
 
-.icon-button {
+/* Coluna superior direita: som + saldo (ancorada na viewport/safe-area do .hud) */
+.hud-top-right {
   position: absolute;
   top: clamp(9px, 2%, 17px);
   right: clamp(9px, 2%, 17px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: clamp(6px, 0.8vw, 10px);
+  pointer-events: none;
+}
+
+.icon-button {
   width: clamp(38px, 3.8vw, 46px);
   height: clamp(38px, 3.8vw, 46px);
   display: grid;
@@ -631,147 +655,6 @@ button {
   }
 }
 
-@media (max-width: 720px) {
-  .status-pill {
-    gap: 6px;
-    max-width: 58%;
-  }
-
-  .venue-badge {
-    display: none;
-  }
-
-  .action-bar {
-    left: 8px;
-    right: 8px;
-    bottom: 52px;
-    max-width: none;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-
-  .game-frame:not(.is-duck) .action-bar {
-    bottom: 8px;
-  }
-
-  .area-nav {
-    bottom: 8px;
-  }
-
-  .area-nav button {
-    min-width: 52px;
-    height: 32px;
-    padding: 0 10px;
-  }
-
-  .dialogue-bubble {
-    width: min(92%, 620px);
-    bottom: 108px;
-  }
-
-  .game-frame:not(.is-duck) .dialogue-bubble {
-    bottom: 72px;
-  }
-
-  .toast {
-    top: 58px;
-    max-width: 86%;
-    white-space: normal;
-    text-align: center;
-  }
-
-  .action-button {
-    height: 40px;
-    padding: 0 12px;
-  }
-}
-
-@media (max-width: 430px) {
-  .action-button span {
-    display: none;
-  }
-
-  .action-button {
-    width: 42px;
-    padding: 0;
-    border-radius: 50%;
-  }
-
-  .action-button.club-button {
-    width: auto;
-    padding: 0 14px;
-    border-radius: 999px;
-  }
-
-  .action-button.club-button span {
-    display: inline;
-  }
-
-  .status-pill {
-    max-width: 52%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .dialogue-bubble {
-    bottom: 102px;
-    padding: 10px 14px 11px;
-  }
-
-  .game-frame:not(.is-duck) .dialogue-bubble {
-    bottom: 64px;
-  }
-}
-
-@media (max-height: 520px) and (orientation: landscape) {
-  .hint {
-    display: none;
-  }
-
-  .venue-badge {
-    display: none;
-  }
-
-  .status-pill {
-    top: 7px;
-    left: 8px;
-  }
-
-  .icon-button {
-    top: 7px;
-    right: 8px;
-  }
-
-  .action-bar {
-    left: 8px;
-    right: 8px;
-    bottom: 54px;
-    max-width: none;
-    justify-content: center;
-  }
-
-  .game-frame:not(.is-duck) .action-bar {
-    bottom: 8px;
-  }
-
-  .area-nav {
-    bottom: 8px;
-  }
-
-  .dialogue-bubble {
-    bottom: 108px;
-    width: min(88%, 620px);
-  }
-
-  .game-frame:not(.is-duck) .dialogue-bubble {
-    bottom: 66px;
-  }
-
-  .toast {
-    top: 48px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .loading-spinner,
   .status-dot.active {
@@ -833,7 +716,7 @@ button {
   bottom: 128px;
 }
 
-@media (min-width: 760px) and (orientation: landscape) {
+@media (min-width: 760px) and (orientation: landscape) and (min-height: 521px) {
   .game-frame.is-duck .action-bar {
     left: 17px;
     right: auto;
@@ -863,41 +746,17 @@ button {
 
 
 
-@media (max-width: 720px) {
-  .game-frame.is-duck .action-bar {
-    left: 8px;
-    right: auto;
-    bottom: 8px;
-    width: auto;
-    max-width: calc(100% - 210px);
-    transform: none;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-  }
-
-  .game-frame.is-duck .area-nav {
-    left: auto;
-    right: 8px;
-    bottom: 8px;
-    transform: none;
-  }
-
-  .game-frame.is-duck .dialogue-bubble {
-    bottom: 64px;
-  }
-}
-
-
 /* CEASA work HUD */
 .game-frame.is-work {
+  --stage-base: #241a10;
+  --stage-glow: rgba(246, 185, 110, 0.24);
   background:
-    radial-gradient(1200px 700px at 50% 42%, #4a3418 0%, #241a10 50%, #0e0a07 100%);
+    radial-gradient(46% 120% at 0% 50%, var(--stage-glow), transparent 72%),
+    radial-gradient(46% 120% at 100% 50%, var(--stage-glow), transparent 72%),
+    radial-gradient(120% 140% at 50% 45%, #34260f 0%, var(--stage-base) 55%, #0b0805 100%);
 }
 
 .wallet-chip {
-  position: absolute;
-  top: clamp(53px, 7.2%, 68px);
-  right: clamp(9px, 2%, 17px);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -1440,9 +1299,6 @@ button {
   display: none;
 }
 
-.wallet-chip {
-  top: clamp(68px, 8.6%, 80px);
-}
 
 @media (max-width: 430px) {
   .action-button.work-button {
@@ -1499,8 +1355,12 @@ button {
 
 /* Museum HUD */
 .game-frame.is-museum {
+  --stage-base: #0f2028;
+  --stage-glow: rgba(127, 224, 255, 0.22);
   background:
-    radial-gradient(1200px 700px at 50% 42%, #154050 0%, #0f2028 50%, #070c10 100%);
+    radial-gradient(46% 120% at 0% 50%, var(--stage-glow), transparent 72%),
+    radial-gradient(46% 120% at 100% 50%, var(--stage-glow), transparent 72%),
+    radial-gradient(120% 140% at 50% 45%, #0f2c37 0%, var(--stage-base) 55%, #05090c 100%);
 }
 
 .game-frame.is-museum .venue-name {
@@ -1530,8 +1390,12 @@ button {
 }
 
 .game-frame.is-school {
+  --stage-base: #10231b;
+  --stage-glow: rgba(126, 231, 170, 0.22);
   background:
-    radial-gradient(1200px 700px at 50% 42%, #15493a 0%, #10231b 50%, #070f0b 100%);
+    radial-gradient(46% 120% at 0% 50%, var(--stage-glow), transparent 72%),
+    radial-gradient(46% 120% at 100% 50%, var(--stage-glow), transparent 72%),
+    radial-gradient(120% 140% at 50% 45%, #0f3327 0%, var(--stage-base) 55%, #050b08 100%);
 }
 
 .game-frame.is-school .venue-name {
@@ -1735,13 +1599,21 @@ button {
 }
 
 .game-frame.is-story {
+  --stage-base: #1c1526;
+  --stage-glow: rgba(255, 217, 168, 0.16);
   background:
-    radial-gradient(1200px 700px at 50% 42%, #38243c 0%, #1c1526 50%, #0b0710 100%);
+    radial-gradient(46% 120% at 0% 50%, var(--stage-glow), transparent 72%),
+    radial-gradient(46% 120% at 100% 50%, var(--stage-glow), transparent 72%),
+    radial-gradient(120% 140% at 50% 45%, #2a1c2f 0%, var(--stage-base) 55%, #0a0710 100%);
 }
 
 .game-frame.is-ritual {
+  --stage-base: #1d0c10;
+  --stage-glow: rgba(255, 70, 90, 0.2);
   background:
-    radial-gradient(1200px 700px at 50% 42%, #3a1016 0%, #1d0c10 50%, #080405 100%);
+    radial-gradient(46% 120% at 0% 50%, var(--stage-glow), transparent 72%),
+    radial-gradient(46% 120% at 100% 50%, var(--stage-glow), transparent 72%),
+    radial-gradient(120% 140% at 50% 45%, #2c0d12 0%, var(--stage-base) 55%, #070304 100%);
 }
 
 .game-frame.is-story .venue-kicker {
@@ -1898,5 +1770,212 @@ button {
   .rotate-lock-phone {
     animation: none;
     transform: rotate(90deg);
+  }
+}
+
+/* ==========================================================================
+   HUD compacta (touch / telas curtas) - fonte unica para <=900px ou <=520px
+   - Dock de acoes: centralizado na area livre a esquerda de 210px reservados
+     ao canto inferior direito (badge externo do Netlify #nl-badge-frame ~197x64).
+   - Primarios (Ir Trabalhar / Balada) mantem rotulo; secundarios (.ghost) viram
+     icone de 44px com aria-label no botao.
+   - Balao de dialogo compacto sempre acima do dock; toasts no topo.
+   ========================================================================== */
+@media (max-width: 900px), (max-height: 520px) {
+  .status-pill {
+    top: 8px;
+    left: 10px;
+    gap: 6px;
+    max-width: 44vw;
+    padding: 5px 10px;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .venue-badge {
+    display: none;
+  }
+
+  .hud-top-right {
+    top: 8px;
+    right: 10px;
+    gap: 6px;
+  }
+
+  .icon-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .wallet-chip {
+    padding: 4px 9px;
+    border-radius: 10px;
+  }
+
+  .wallet-chip span {
+    font-size: 8px;
+  }
+
+  .wallet-chip strong {
+    font-size: 13px;
+  }
+
+  .hint {
+    display: none;
+  }
+
+  .toast {
+    top: 46px;
+    max-width: 86%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .action-bar {
+    left: 10px;
+    right: 210px;
+    bottom: 8px;
+    width: max-content;
+    max-width: calc(100% - 220px);
+    margin-inline: auto;
+    transform: none;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 5px;
+    padding: 5px 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(12, 8, 16, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  }
+
+  .action-bar .action-button {
+    height: 44px;
+    padding: 0 14px;
+    gap: 6px;
+    font-size: 12.5px;
+  }
+
+  .action-bar .action-button svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .action-bar .action-button.ghost:not(.exit-button) {
+    width: 44px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .action-bar .action-button.ghost:not(.exit-button) span {
+    display: none;
+  }
+
+  .game-frame.is-duck .action-bar {
+    left: 10px;
+    right: 210px;
+    bottom: 8px;
+    width: max-content;
+    max-width: calc(100% - 220px);
+    margin-inline: auto;
+    transform: none;
+    justify-content: center;
+    flex-wrap: nowrap;
+  }
+
+  .game-frame.is-duck .area-nav {
+    left: 10px;
+    right: 210px;
+    bottom: 66px;
+    width: max-content;
+    max-width: calc(100% - 220px);
+    margin-inline: auto;
+    transform: none;
+  }
+
+  .game-frame.is-duck .area-nav button {
+    height: 38px;
+    min-width: 54px;
+    padding: 0 12px;
+  }
+
+  .dialogue-bubble {
+    left: 10px;
+    right: auto;
+    bottom: 66px;
+    width: min(38vw, 320px);
+    transform: none;
+    padding: 8px 12px 9px;
+    border-radius: 14px;
+  }
+
+  .game-frame.is-duck .dialogue-bubble {
+    left: 10px;
+    right: auto;
+    bottom: 120px;
+    width: min(38vw, 320px);
+    transform: none;
+    padding: 8px 12px 9px;
+    border-radius: 14px;
+  }
+
+  .dialogue-head {
+    margin-bottom: 2px;
+    gap: 6px;
+  }
+
+  .dialogue-speaker {
+    font-size: 11px;
+  }
+
+  .dialogue-meta {
+    font-size: 8px;
+  }
+
+  .dialogue-bubble p {
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+
+  .dialogue-tail {
+    display: none;
+  }
+}
+
+/* Muito curto (barras de navegador grandes em paisagem): aperta mais um pouco */
+@media (max-height: 330px) and (orientation: landscape) {
+  .action-bar {
+    bottom: 6px;
+  }
+
+  .action-bar .action-button {
+    height: 40px;
+    font-size: 12px;
+  }
+
+  .action-bar .action-button.ghost:not(.exit-button) {
+    width: 40px;
+  }
+
+  .dialogue-bubble {
+    bottom: 60px;
+    width: min(34vw, 280px);
+    padding: 7px 10px 8px;
+  }
+
+  .game-frame.is-duck .dialogue-bubble {
+    bottom: 114px;
+  }
+
+  .game-frame.is-duck .area-nav {
+    bottom: 62px;
+  }
+
+  .status-pill {
+    font-size: 10px;
+    padding: 4px 9px;
   }
 }
