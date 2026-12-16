@@ -1,4 +1,4 @@
-﻿# Quarto do Mascote & Duck
+# Quarto do Mascote & Duck
 
 Jogo de mascote virtual 2D no navegador, feito com Vue 3, Vite e Phaser 3. O Mbranco conversa, pisca, acena, descansa no quarto e pode ir para a balada Duck, onde dança, bebe um gin e curte o camarote.
 
@@ -184,3 +184,10 @@ A partir do momento em que o jogo carrega, o celular pode tocar em **qualquer lu
 Regras de estado: progresso em `mbranco.story.save.v1` (localStorage) e controle de "ligação da sessão" em `sessionStorage`. Recarregar no meio de um ramo reinicia o ramo (sem duplicar prêmio).
 
 Arquivos: imagens em `assets-source/story/` → `public/assets/story/`; áudios em `assets-source/story/audio/` → `public/audio/story/`. Pipeline: `scripts/process-story-assets.mjs` (incluído em `npm run assets`).
+
+## Tela cheia e responsividade
+
+- **Shell full-viewport**: `.app-shell` e `.game-frame` ocupam 100% da viewport (100dvh, sem padding, borda ou scroll). O canvas Phaser continua em `Scale.FIT + CENTER_BOTH` (1280x720, 16:9) e fica centralizado; as sobras de proporcao mostram um fundo tematico por cena (`.game-frame.is-*`), sem barras pretas.
+- **HUD ancorado na tela**: `.hud` usa `inset` com as variaveis `--safe-top/right/bottom/left` (`env(safe-area-inset-*)`); modais/telefone/morte somam as safe areas no padding. Elementos desenhados no canvas (marcadores, prompts, urna) continuam nas coordenadas do mundo.
+- **Mobile em retrato**: bloqueio com tela "Gire o celular para jogar" (`App.vue`: `matchMedia('(orientation: portrait) and (pointer: coarse)')`). Enquanto ativa, as cenas ficam pausadas e a interacao bloqueada; ao girar para paisagem o overlay some, as cenas retomam e `game.scale.refresh()` reajusta o canvas (fallback por `orientationchange`/`resize`; nao depende do bloqueio nativo de orientacao).
+- **Desktop**: em 16:9 o canvas ocupa 100% da janela; em 16:10/ultrawide fica maximizado e centralizado.

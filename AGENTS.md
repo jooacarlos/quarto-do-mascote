@@ -53,6 +53,13 @@ npx.cmd -y netlify-cli deploy --prod --dir=dist --no-build --site afbf9a69-6834-
 - `src/App.vue` — HUD, modais (loja, pagamento, aluguel, prêmio), overlay da ligação do Brunão, tela de morte; `src/style.css`.
 - Assets: originais em `assets-source/<tema>/` (+ `audio/`), scripts `scripts/process-<tema>-assets.mjs` (sharp → WebP; áudio copiado), saída em `public/assets/<tema>/` e `public/audio/<tema>/`. `npm run assets` processa todos.
 
+## Layout fullscreen (importante)
+
+- `.app-shell`/`.game-frame` são **full-viewport** (sem width limitada, spect-ratio, borda, sombra ou padding). Não voltar a limitar o frame: o palco 16:9 é o canvas Phaser (`FIT + CENTER_BOTH`) e as sobras usam fundo temático por classe `is-duck`/`is-work`/`is-museum`/`is-school`/`is-story`/`is-ritual`.
+- `.hud` usa `inset: var(--safe-*)` (`env(safe-area-inset-*)`); overlays/modais dentro de `.game-frame` devem somar `var(--safe-*)` no padding e continuar clicáveis em telas pequenas.
+- **Mobile em retrato** é bloqueado por `.rotate-lock` (`App.vue`, `matchMedia('(orientation: portrait) and (pointer: coarse)')`): pausa as cenas via `gameBridge` e retoma ao girar; `refreshScale()` chama `game.scale.refresh()` porque o Phaser faz throttle de 500 ms no resize. Fallback: eventos `orientationchange`/`resize` (não depende de `screen.orientation.lock`).
+- Elementos de mundo (marcadores, prompts, urna desenhada em Phaser) continuam em coordenadas 1280x720; a urna usa zoom 1.25 em `displaySize.width < 820`.
+
 ## Convenções ao criar/alterar cenas
 
 - Toda cena nova: registrar em `constants.js (SCENES)` + `config.js`, `init()` reseta estado, `preload()` carrega só o necessário, `shutdown()` limpa listeners (`gameBus.off`, `window.removeEventListener`, `input`), `LOCATION` emitido em `create()`.

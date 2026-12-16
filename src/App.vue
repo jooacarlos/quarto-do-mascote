@@ -5,7 +5,7 @@ import { EVENTS } from './game/events.js'
 import { gameBus } from './game/bus.js'
 import { AREA_LABELS, SCENES } from './game/constants.js'
 import { DRINKS, GUESTS, buyDrink, gameState, inviteGuest } from './game/state.js'
-import { pauseActiveScenes, resumeActiveScenes, startStoryScene } from './game/gameBridge.js'
+import { getGameInstance, pauseActiveScenes, resumeActiveScenes, startStoryScene } from './game/gameBridge.js'
 import { getSoundManager } from './game/systems/SoundManager.js'
 import {
   beginRent,
@@ -36,11 +36,16 @@ const callTranscript = ref('')
 const rentModal = ref(null)
 const rewardModal = ref(null)
 const deathVisible = ref(false)
+const rotateLocked = ref(false)
 const callAvatar = `${import.meta.env.BASE_URL}assets/story/brunao-host.webp`
 let callTimer = null
 let callStageTimer = null
 let callAttempts = 0
 let callArmed = false
+let rotateQuery = null
+let rotateMediaHandler = null
+let rotateFallbackHandler = null
+const ROTATE_QUERY = '(orientation: portrait) and (pointer: coarse)'
 const activeTouches = new Set()
 let toastTimer = null
 let dialogueTimer = null
@@ -54,6 +59,7 @@ const areas = [
 const unsubscribers = [
   gameBus.on(EVENTS.READY, () => {
     ready.value = true
+    if (rotateLocked.value) pauseActiveScenes()
     if (!callArmed) {
       callArmed = true
       armCallSoon()
@@ -434,12 +440,36 @@ function armCallSoon() {
 function fireCall() {
   callTimer = null
   if (isCallShownThisSession() || isBranchActive() || phone.value || deathVisible.value) return
-  if (!ready.value || world.value.traveling || areaTransition.value) {
+  if (rotateLocked.value || !ready.value || world.value.traveling || areaTransition.value) {
     callAttempts += 1
     if (callAttempts < 30) callTimer = setTimeout(fireCall, 1500)
     return
   }
   openPhone('normal')
+}
+
+function refreshScale() {
+  const game = getGameInstance()
+  if (!game?.scale?.refresh) return
+  game.scale.refresh()
+  setTimeout(() => game.scale?.refresh?.(), 150)
+}
+
+function setRotateLock(locked) {
+  if (rotateLocked.value === locked) return
+  rotateLocked.value = locked
+  if (locked) {
+    pauseActiveScenes()
+  } else {
+    if (!phone.value && !deathVisible.value) resumeActiveScenes()
+    refreshScale()
+  }
+}
+
+function evaluateRotateLock() {
+  if (typeof window === 'undefined' || !window.matchMedia) return
+  setRotateLock(window.matchMedia(ROTATE_QUERY).matches)
+  if (!window.matchMedia(ROTATE_QUERY).matches) refreshScale()
 }
 
 function openPhone(variant = 'normal') {
@@ -701,6 +731,15 @@ onMounted(() => {
     resetBranch()
     clearCallSession()
   }
+  evaluateRotateLock()
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    rotateQuery = window.matchMedia(ROTATE_QUERY)
+    rotateMediaHandler = (event) => setRotateLock(event.matches)
+    rotateQuery.addEventListener?.('change', rotateMediaHandler)
+    rotateFallbackHandler = () => evaluateRotateLock()
+    window.addEventListener('orientationchange', rotateFallbackHandler)
+    window.addEventListener('resize', rotateFallbackHandler)
+  }
   if (import.meta.env.DEV) {
     window.__phone = {
       ring: (variant = 'normal') => openPhone(variant),
@@ -731,6 +770,11 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearTouches()
+  rotateQuery?.removeEventListener?.('change', rotateMediaHandler)
+  if (rotateFallbackHandler) {
+    window.removeEventListener('orientationchange', rotateFallbackHandler)
+    window.removeEventListener('resize', rotateFallbackHandler)
+  }
   if (callTimer) clearTimeout(callTimer)
   if (callStageTimer) clearTimeout(callStageTimer)
   for (const unsubscribe of unsubscribers) unsubscribe()
@@ -1269,5 +1313,22 @@ onBeforeUnmount(() => {
     </section>
 
     <p v-if="!isMuseum && !isSchool && !isStory" class="portrait-tip">{{ hintText }}</p>
+
+    <Transition name="fade">
+      <div
+        v-if="rotateLocked"
+        class="rotate-lock"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Gire o dispositivo para jogar"
+      >
+        <div class="rotate-lock-inner">
+          <span class="rotate-lock-kicker">Quarto do Mascote</span>
+          <div class="rotate-lock-phone" aria-hidden="true"></div>
+          <h2>Gire o celular para jogar</h2>
+          <p>Este jogo foi feito para a tela na horizontal. Vire o aparelho para continuar.</p>
+        </div>
+      </div>
+    </Transition>
   </main>
 </template>

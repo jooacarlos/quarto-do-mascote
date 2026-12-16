@@ -25,6 +25,11 @@ Jogo de navegador (Vue 3 + Vite + Phaser 3.90), canvas lógico 1280x720 (Scale.F
 - Cenas definem `window.__mascot` em DEV: `{ scene, snapshot(), ...ações }` — `snapshot().scene` identifica a cena (ex.: `'school'`, `'house-inside'`, `'oca-ritual'`, `'story-bus'`).
 - `App.vue`: `window.__phone` (`ring(variant)`, `accept()`, `decline()`, `sicnorp()`, `state()`, `rent()`, `reward()`, `death()`, `revive()`), `window.__story` (`get()`, `reset()`), e `window.game` (instância Phaser).
 
+## Layout fullscreen e rotacao
+- Shell full-viewport: `.app-shell`/`.game-frame` 100% (100dvh, sem borda/padding/scroll); canvas Phaser `FIT + CENTER_BOTH` centralizado; sobras com fundo temático `.game-frame.is-*`. HUD em `.hud` com `inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left)` (`env(safe-area-inset-*)` definidas no `:root`); modais/telefone/morte somam `var(--safe-*)` no padding.
+- Mobile retrato bloqueado por `.rotate-lock` em `App.vue` (`matchMedia('(orientation: portrait) and (pointer: coarse)')`): pausa cenas, bloqueia toque; ao girar remove o overlay, retoma cenas e chama `refreshScale()` (`game.scale.refresh()` — Phaser faz throttle de 500 ms no resize). Fallback por `orientationchange`/`resize`.
+- Testes de layout: `.game-frame` = viewport; canvas 1920x1080 em 1920x1080; 1440x810 centrado em 1440x900; 1920x1080 em 2560x1080; retrato 390x844 mostra `.rotate-lock` e pausa a cena; girar para 844x390 libera e o canvas vira 693x390.
+
 ## Receita: nova cena walkable
 1. Criar `src/game/scenes/NomeScene.js`: `constructor`/`init` (resetar flags, `moveTarget`, `pending`), `preload` (só os assets da cena), `create` (fundo, `WorkPlayer` com `bounds`, `DialogueSystem`, marcadores, `LOCATION`, `SOUND_STATE`, `CHARACTER_STATE`, dev hook), `shutdown` (off de listeners, destroy, deletar `__mascot`).
 2. Registrar em `constants.js` (`SCENES`, `AREA_LABELS`) e `config.js` (import + lista `scene`).
